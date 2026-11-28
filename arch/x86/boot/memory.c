@@ -5,59 +5,65 @@
 #include "boot.h"
 #include "libc/string.h"
 
-#define PAGE_SIZE   4096ULL
-#define MMAP_SLACK  16
+#define PAGE_SIZE      4096ULL
+#define MMAP_SLACK     16
 
-static EFI_STATUS status;
-static EFI_MEMORY_DESCRIPTOR* memory_map;
-static UINTN EfiMemoryMapSize;
-static UINTN EfiDescriptorSize;
-static UINT32 EfiDescriptorV;
-UINTN EfiMapKey;
-
-EFI_STATUS get_mem_map(void){
+/**
+ * Gets a raw memory map and builds a linked list holding 
+ * memory descriptors as data. GetMemoryMap() is called 
+ * twice to first get the space needed to store the raw map
+ * and second is to get the actual descriptor array.
+ */
+EFI_STATUS detect_memory(struct boot_param_block* params){
     EFI_STATUS status;
-    memory_map = NULL;
-    EfiMemoryMapSize = 0;
+    UINTN count, raw_cap, block_cap;
+
+    UINTN EfiMemoryMapSize          = 0;
+    UINTN EfiDescriptorSize         = 0;
+    UINT32 EfiDescriptorV           = 0;
+    UINTN EfiMapKey                 = 0;
+    EFI_MEMORY_DESCRIPTOR* raw_map  = NULL;
 
     status = sBS->GetMemoryMap(
         &EfiMemoryMapSize,
-        memory_map,
+        NULL,
         &EfiMapKey,
         &EfiDescriptorSize,
         &EfiDescriptorV
     );
-    if (status == EFI_BUFFER_TOO_SMALL || EfiDescriptorSize == 0)
-        return EFI_BUFFER_TOO_SMALL;
-    if (status != EFI_SUCCESS) return status;
-    return EFI_SUCCESS;
-}
+    if (status != EFI_BUFFER_TOO_SMALL) return EFI_LOAD_ERROR;
 
-EFI_STATUS build_mem_list(struct boot_param_block* params){
-    BootMemoryDesc* blocks = NULL;
-    UINTN raw_cap, block_cap, count;
+    status = sBS->AllocatePool(
+        EfiLoaderData,
+        EfiMemoryMapSize,
+        (VOID**)&raw_map
+    );
+
+    status = sBS->GetMemoryMap(
+        &EfiMemoryMapSize,
+        raw_map,
+        &EfiMapKey,
+        &EfiDescriptorSize,
+        &EfiDescriptorV
+    );
+    if (EFI_ERROR(status)) return status;
 
     if (params == NULL) return EFI_INVALID_PARAMETER;
+    if (EfiDescriptorSize == 0) return EFI_NOT_READY;
     list_init(&params->memory_list);
-
-    status = get_mem_map();
-    if(EFI_ERROR(status)) return status;
 
     raw_cap = EfiMemoryMapSize + EfiDescriptorSize * MMAP_SLACK;
     block_cap = raw_cap / EfiDescriptorSize;
 
-    status = sBS->AllocatePool(efiLoaderData, raw_cap, (VOID**)&memory_map);
-    if (EFI_ERROR(status)) return status;
-
     count = EfiMemoryMapSize / EfiDescriptorSize;
     if (count > block_cap) return EFI_OUT_OF_RESOURCES;
 
-    for(int i = 0; i < count; i++){
-        EFI_MEMORY_DESCRIPTOR* d = 
-            (EFI_MEMORY_DESCRIPTOR*)((UINT8*)memory_map + i * EfiDescriptorSize);
-        BootMemoryDesc* b = &blocks[i];
+    for (UINTN i = 0; i < count; i++){
+        EFI_MEMORY_DESCRIPTOR* d =
+            (EFI_MEMORY_DESCRIPTOR*)(raw_map + i * EfiDescriptorSize);
+        BootMemoryDesc* b = &raw_map[i];
 
-        b->type = d->type;
+        b->type = convert_type(d->type);
         b->_pad = 0;
         b->base_page = d->physicalStart / PAGE_SIZE;
         b->page_count = d->numPages;

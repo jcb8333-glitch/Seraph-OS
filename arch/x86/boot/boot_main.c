@@ -39,6 +39,9 @@ static EFI_STATUS exit_boot(EFI_HANDLE handle, struct boot_param_block* params){
 
 void main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
 
+    sST = sys_table;
+    sBS = sys_table->bootServices;
+
     /* Init std io */
     init_default_io_ops();
 
@@ -47,10 +50,8 @@ void main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
 
     /* Init console */
 
-    /* Check CPU and set mode */
-
     /* Detect memory */
-    build_mem_list(&boot_params);
+    detect_memory(&boot_params);
 
     /* Exit boot services / perform last steps*/
     exit_boot(handle, &boot_params);

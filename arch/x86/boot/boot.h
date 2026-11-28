@@ -93,7 +93,6 @@ struct boot_param_block {
 
 // memory.c
 extern UINTN EfiMapKey;
-EFI_STATUS get_mem_map(void);
-EFI_STATUS build_mem_list(struct boot_param_block* params);
+EFI_STATUS detect_memory(struct boot_param_block* params);
 
 #endif // _BOOT_H
