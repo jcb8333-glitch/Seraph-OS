@@ -90,25 +90,25 @@ typedef struct {
     VOID*                   mode;  
 } EFI_TEXT_OUT_PROTO;
 
-/* e820 memory codes (May not use) */
+/* memory codes */
 typedef enum {
-    efiReservedMemoryType,
-    efiLoaderCode,
-    efiLoaderData,
-    efiBootServicesCode,
-    efiBootServicesData,
-    efiRuntimeServicesCode,
-    efiRuntimeServicesData,
-    efiConventionalMemory,
-    efiUnusableMemory,
-    efiACPIReclaimMemory,
-    efiACPIMemoryNVS,
-    efiMemoryMappedIO,
-    efiMemoryMappedIOPortSpace,
-    efiPalCode,
-    efiPersistentMemory,
-    efiUnacceptedMemoryType,
-    efiMaxMemory
+    EfiReservedMemoryType,
+    EfiLoaderCode,
+    EfiLoaderData,
+    EfiBootServicesCode,
+    EfiBootServicesData,
+    EfiRuntimeServicesCode,
+    EfiRuntimeServicesData,
+    EfiConventionalMemory,
+    EfiUnusableMemory,
+    EfiACPIReclaimMemory,
+    EfiACPIMemoryNVS,
+    EfiMemoryMappedIO,
+    EfiMemoryMappedIOPortSpace,
+    EfiPalCode,
+    EfiPersistentMemory,
+    EfiUnacceptedMemoryType,
+    EfiMaxMemory
 } EFI_MEMORY_TYPE;
 
 typedef enum {
