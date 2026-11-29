@@ -30,9 +30,7 @@ EFI_STATUS detect_memory(struct boot_param_block* params){
     UINTN raw_cap = map_size + desc_size * MMAP_SLACK;
     UINTN block_cap = raw_cap / desc_size;
 
-    // Allocation for raw map
     status = sBS->AllocatePool(EfiLoaderData, map_size, (VOID**)&raw_map);
-    // Allocation for permanent memory list
     status = sBS->AllocatePool(
         EfiLoaderData, 
         block_cap * sizeof(BootMemoryDesc), 
