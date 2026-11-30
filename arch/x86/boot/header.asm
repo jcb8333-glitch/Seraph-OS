@@ -25,16 +25,25 @@ extern boot_main
 
 efi64_entry:
     cli
-    mov edi, ebx
-    mov esi, eax
+
+    ; RCX = EFI_HANDLE
+    ; RDX = EFI_SYSTEM_TABLE*
+    mov rdi, rcx
+    mov rsi, rdx
+
+    ; Kernel stack
     lea rsp, [rel boot_stack_top]
-    xor ebp, ebp
+    and rsp, -16
+
+    xor rbp, rbp ; Clear frame pointer
     call boot_main
 
 .hang:
+    cli
     hlt
     jmp .hang
 
 section .bss align=16
-boot_stack: resb
+boot_stack:
+    resb 65535
 boot_stack_top:
