@@ -1,7 +1,5 @@
 bits 64
 
-B_MAGIC equ 0xE85250D6
-
 section .boot progbits alloc noexec nowrite align=8
 
 b_start:
