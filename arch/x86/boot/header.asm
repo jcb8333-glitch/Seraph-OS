@@ -21,7 +21,7 @@ b_end:
 
 section .text
 global efi64_entry
-extern kernel_main
+extern boot_main
 
 efi64_entry:
     cli
@@ -29,7 +29,7 @@ efi64_entry:
     mov esi, eax
     lea rsp, [rel boot_stack_top]
     xor ebp, ebp
-    call kernel_main
+    call boot_main
 
 .hang:
     hlt

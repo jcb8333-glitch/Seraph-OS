@@ -37,7 +37,7 @@ static EFI_STATUS exit_boot(EFI_HANDLE handle, struct boot_param_block* params){
     return EFI_SUCCESS;
 }
 
-void main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
+void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
 
     sST = sys_table;
     sBS = sys_table->bootServices;
