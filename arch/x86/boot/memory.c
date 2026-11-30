@@ -8,6 +8,24 @@
 #define PAGE_SIZE      4096ULL
 #define MMAP_SLACK     8
 
+static UINT32 convert_type(UINT32 efi_type){
+    switch (efi_type){
+    case EfiLoaderCode:
+    case EfiLoaderData:              return BOOT_MEM_LOADER_DATA;
+    case EfiBootServicesCode:
+    case EfiBootServicesData:
+    case EfiConventionalMemory:      return BOOT_MEM_FREE;
+    case EfiRuntimeServicesCode:
+    case EfiRuntimeServicesData:     return BOOT_MEM_FIRMWARE_RUNTIME;
+    case EfiACPIReclaimMemory:       return BOOT_MEM_ACPI_RECLAIM;
+    case EfiACPIMemoryNVS:           return BOOT_MEM_ACPI_NVS;
+    case EfiMemoryMappedIO:
+    case EfiMemoryMappedIOPortSpace: return BOOT_MEM_MMIO;
+    case EfiUnusableMemory:          return BOOT_MEM_BAD;
+    default:                         return BOOT_MEM_RESERVED;
+    }
+}
+
 /**
  * Gets a raw memory map and builds a linked list holding 
  * memory descriptors as data. GetMemoryMap() is called 
@@ -51,7 +69,7 @@ EFI_STATUS detect_memory(struct boot_param_block* params){
             (EFI_MEMORY_DESCRIPTOR*)(raw_map + i * desc_size);
         BootMemoryDesc* b = &raw_map[i];
 
-        b->type = d->type;
+        b->type = convert_type(d->type);
         b->_pad = 0;
         b->base_page = d->physicalStart / PAGE_SIZE;
         b->page_count = d->numPages;

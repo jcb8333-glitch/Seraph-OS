@@ -33,6 +33,21 @@ static void list_append(BootList* head, BootList* node){
     head->prev = (UINT64)(uintptr_t)node;
 }
 
+typedef enum {
+    BOOT_MEM_FREE = 0,
+    BOOT_MEM_RESERVED,
+    BOOT_MEM_BAD,
+    BOOT_MEM_ACPI_RECLAIM,
+    BOOT_MEM_ACPI_NVS,
+    BOOT_MEM_MMIO,
+    BOOT_MEM_FIRMWARE_RUNTIME,
+    BOOT_MEM_LOADER_DATA,
+    BOOT_MEM_KERNEL,
+    BOOT_MEM_MODULE,
+    BOOT_MEM_PAGE_TABLES,
+    BOOT_MEM_STACK
+} BootMemoryType;
+
 /*
  * This struct is how the data from the memory map is stored in the kernel.
  * BootList is used to form a doubly linked list where the nodes are a block
