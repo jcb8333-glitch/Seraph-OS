@@ -66,15 +66,15 @@ typedef struct {
 /* Simple Text Output */
 struct EFI_TEXT_OUTPUT_PROTOCOL;
 typedef EFI_STATUS (EFIAPI* EFI_TEXT_RESET)(
-    struct EFI_TEXT_OUPUT_PROTOCOL* This, 
+    struct EFI_TEXT_OUTPUT_PROTOCOL* This, 
     BOOLEAN extendedVerification
 );
 typedef EFI_STATUS (EFIAPI*  EFI_TEXT_STRING)(
-    struct EFI_TEXT_OUPUT_PROTOCOL* This, 
+    struct EFI_TEXT_OUTPUT_PROTOCOL* This, 
     CHAR16* String
 );
 typedef EFI_STATUS (EFIAPI* EFI_TEXT_CLEAR_SCREEN)(
-    struct EFI_TEXT_OUPUT_PROTOCOL* This
+    struct EFI_TEXT_OUTPUT_PROTOCOL* This
 );
 
 typedef struct {
