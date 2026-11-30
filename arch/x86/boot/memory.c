@@ -45,15 +45,21 @@ EFI_STATUS detect_memory(struct boot_param_block* params){
     if (status != EFI_BUFFER_TOO_SMALL) return EFI_LOAD_ERROR;
     if (desc_size < sizeof(EFI_MEMORY_DESCRIPTOR)) return EFI_UNSUPPORTED;
 
+    if (desc_size == 0) return EFI_UNSUPPORTED;
     UINTN raw_cap = map_size + desc_size * MMAP_SLACK;
     UINTN block_cap = raw_cap / desc_size;
 
-    status = sBS->AllocatePool(EfiLoaderData, map_size, (VOID**)&raw_map);
+    status = sBS->AllocatePool(
+        EfiLoaderData, 
+        raw_cap, 
+        (VOID**)&raw_map);
+    if (EFI_ERROR(status)) return status;
     status = sBS->AllocatePool(
         EfiLoaderData, 
         block_cap * sizeof(BootMemoryDesc), 
         (VOID**)&out
     );
+    if (EFI_ERROR(status)) return status;
 
     map_size = raw_cap;
     status = sBS->GetMemoryMap(&map_size, raw_map, &map_key, &desc_size, &desc_ver);
@@ -66,8 +72,8 @@ EFI_STATUS detect_memory(struct boot_param_block* params){
     list_init(&params->memory_list);
     for (UINTN i = 0; i < count; i++){
         EFI_MEMORY_DESCRIPTOR* d =
-            (EFI_MEMORY_DESCRIPTOR*)(raw_map + i * desc_size);
-        BootMemoryDesc* b = &raw_map[i];
+            (EFI_MEMORY_DESCRIPTOR*)((UINT8*)raw_map + i * desc_size);
+        BootMemoryDesc* b = &out[i];
 
         b->type = convert_type(d->type);
         b->_pad = 0;

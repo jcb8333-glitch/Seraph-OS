@@ -34,11 +34,11 @@ static EFI_STATUS exit_boot(EFI_HANDLE handle, struct boot_param_block* params){
         status = sBS->ExitBootServices(handle, EfiMapKey);
         if (!EFI_ERROR(status)) return EFI_SUCCESS;
     }
-    return EFI_SUCCESS;
+    return status;
 }
 
 void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
-
+    EFI_STATUS status;
     sST = sys_table;
     sBS = sys_table->bootServices;
 
@@ -51,8 +51,11 @@ void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
     /* Init console */
 
     /* Detect memory */
-    detect_memory(&boot_params);
+    status = detect_memory(&boot_params);
+    if (status != EFI_SUCCESS) return;
+
 
     /* Exit boot services / perform last steps*/
-    exit_boot(handle, &boot_params);
+    status = exit_boot(handle, &boot_params);
+    if (status != EFI_SUCCESS) return;
 }
