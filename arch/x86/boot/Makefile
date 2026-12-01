@@ -22,7 +22,7 @@ CFLAGS += -I$(INCLUDE)
 # Linker flags
 LDFLAGS := -nostdlib
 LDFLAGS += -Wl,--subsystem,10
-LDFLAGS += -Wl,-e,efi_main
+LDFLAGS += -Wl,-e,boot_main
 
 # Sources
 SOURCES := \
