@@ -90,6 +90,10 @@ typedef struct {
     VOID*                   mode;  
 } EFI_TEXT_OUT_PROTO;
 
+/* Graphics Output */
+#define EFI_GRAPHICS_OUTPUT_PROTOCOL_GUID \
+    {0x9042a9de, 0x23dc, 0x4a38, { 0x96, 0xfb, 0x7a, 0xde, 0xd0, 0x80, 0x51, 0x6a }}
+
 /* memory codes */
 typedef enum {
     EfiReservedMemoryType,
