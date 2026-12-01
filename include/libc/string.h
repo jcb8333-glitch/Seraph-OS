@@ -19,6 +19,6 @@ int memcmp(void* seg1, void* seg2, size_t len);
 
 /* string cases */
 extern int strcmp(const char* str1, const char* str2);
-extern size_t strlen(const char* str);
+size_t strlen(const char* str);
 
 #endif // _STRING_H

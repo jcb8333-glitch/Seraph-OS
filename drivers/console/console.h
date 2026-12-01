@@ -1,3 +1,7 @@
+
+#ifndef _CONSOLE_H
+#define _CONSOLE_H
+
 #include <stddef.h>
 #include <stdint.h>
 
@@ -14,11 +18,10 @@ enum vga_color{
     VGA_COLOR_DARK_GRAY     = 8,
     VGA_COLOR_LIGHT_BLUE    = 9,
     VGA_COLOR_LIGHT_GREEN   = 10,
-    VGA_COLOR_LIGHT_GREEN   = 11,
-    VGA_COLOR_PINK          = 12,
-    VGA_COLOR_LIGHT_MAGENTA = 13,
-    VGA_COLOR_LIGHT_BROWN   = 14,
-    VGA_COLOR_WHITE         = 15
+    VGA_COLOR_PINK          = 11,
+    VGA_COLOR_LIGHT_MAGENTA = 12,
+    VGA_COLOR_LIGHT_BROWN   = 13,
+    VGA_COLOR_WHITE         = 14
 };
 
 static inline uint8_t vga_entry_color(enum vga_color fg, enum vga_color bg){
@@ -27,14 +30,6 @@ static inline uint8_t vga_entry_color(enum vga_color fg, enum vga_color bg){
 
 static inline uint16_t vga_entry(unsigned char uc, uint8_t color){
     return (uint16_t) uc | (uint16_t) color << 8;
-}
-
-size_t strlen(const char* str){
-    size_t len = 0;
-    while(str[len]){
-        len++;
-    }
-    return len;
 }
 
 #define VGA_WIDTH  80
@@ -85,3 +80,4 @@ void console_init(void){
         }
     }
 }
+#endif // _CONSOLE_H
