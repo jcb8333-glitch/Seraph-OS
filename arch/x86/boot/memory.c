@@ -7,6 +7,7 @@
 
 #define PAGE_SIZE      4096ULL
 #define MMAP_SLACK     8
+UINTN EfiMapKey = 0;
 
 static UINT32 convert_type(UINT32 efi_type){
     switch (efi_type){
@@ -83,12 +84,4 @@ EFI_STATUS detect_memory(struct boot_param_block* params){
         list_append(&params->memory_list, &b->link);
     }
     return EFI_SUCCESS;
-}
-
-void mem_free(unsigned long size, unsigned long addr){
-    unsigned long nr_pages;
-    if (!size) return;
-
-    nr_pages = 0; // TODO: round up(size, alloc align) / page size
-    // EFI_FREE_PAGES(addr, nr_pages);
 }
