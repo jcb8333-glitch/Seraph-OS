@@ -1,6 +1,7 @@
 #include "boot.h"
 #include "boot_io.h"
 #include "libc/string.h"
+#include "console.h"
 
 EFI_SYSTEM_TABLE* sST = NULL;
 EFI_BOOT_SERVICES* sBS = NULL;
@@ -26,16 +27,22 @@ static void init_boot_params(EFI_HANDLE image, EFI_SYSTEM_TABLE* gST){
     (void)image;
 }
 
+/**
+ * Exit boot services and pass control to the kernel.
+ * Memory detection is done right before exiting boot to build the
+ * memory list and limit number of GetMemoryMap calls and list building
+ * operations.
+ */
 static EFI_STATUS exit_boot(EFI_HANDLE handle){
     EFI_STATUS status;
+
+    status = detect_memory(&boot_params);
+    if (EFI_ERROR(status)) return status;
 
     for(int n = 0; n < 2; n++){
         status = sBS->ExitBootServices(handle, EfiMapKey);
         if (!EFI_ERROR(status)) return EFI_SUCCESS;
         if (status != EFI_INVALID_PARAMETER) return status;
-
-        status = detect_memory(&boot_params);
-        if (EFI_ERROR(status)) return status;
     }
     return status;
 }
@@ -52,10 +59,9 @@ void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
     init_boot_params(handle, sys_table);
 
     /* Init console */
+    console_init();
 
-    /* Detect memory */
-
-    /* Exit boot services / perform last steps*/
+    /* Exit boot services */
     status = exit_boot(handle);
     if (status != EFI_SUCCESS) return;
 }
