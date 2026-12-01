@@ -64,17 +64,17 @@ typedef struct {
 } EFI_TABLE_HEADER;
 
 /* Simple Text Output */
-struct EFI_TEXT_OUTPUT_PROTOCOL;
+struct EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL;
 typedef EFI_STATUS (EFIAPI* EFI_TEXT_RESET)(
-    struct EFI_TEXT_OUTPUT_PROTOCOL* This, 
+    struct EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL* This, 
     BOOLEAN extendedVerification
 );
 typedef EFI_STATUS (EFIAPI*  EFI_TEXT_STRING)(
-    struct EFI_TEXT_OUTPUT_PROTOCOL* This, 
+    struct EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL* This, 
     CHAR16* String
 );
 typedef EFI_STATUS (EFIAPI* EFI_TEXT_CLEAR_SCREEN)(
-    struct EFI_TEXT_OUTPUT_PROTOCOL* This
+    struct EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL* This
 );
 
 typedef struct {
@@ -88,7 +88,7 @@ typedef struct {
     VOID*                   setCursorPos;
     VOID*                   enableCursor;
     VOID*                   mode;  
-} EFI_TEXT_OUT_PROTO;
+} EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL;
 
 /* Graphics Output */
 #define EFI_GRAPHICS_OUTPUT_PROTOCOL_GUID \
@@ -248,9 +248,9 @@ typedef struct {
     EFI_HANDLE          consoleInHandle;
     VOID*               conIn;
     EFI_HANDLE          consoleOutHandle;
-    EFI_TEXT_OUT_PROTO* conOut;
+    EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL* conOut;
     EFI_HANDLE          stdErrHandle;
-    EFI_TEXT_OUT_PROTO* stdErr;
+    EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL* stdErr;
     VOID*               runtimeServices;
     EFI_BOOT_SERVICES*  bootServices;
     UINTN               numTableEntries;
