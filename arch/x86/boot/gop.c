@@ -21,22 +21,22 @@ static EFI_STATUS locate_gop(void){
     return status;
 }
 
-static EFI_STATUS get_current_mode(void){
+static EFI_STATUS get_current_mode(UINT32* nativeMode, UINT32* numModes){
     EFI_STATUS status;
-    EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* info;
-    UINTN infoSize, numModes, nativeMode;
+    EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* info = NULL;
+    UINTN infoSize = 0;
 
-    status = gop->QueryMode(gop, 
-        gop->Mode==NULL?0:gop->Mode->Mode, 
-        &infoSize, info
-    );
-    if (status == EFI_NOT_STARTED) status = gop->SetMode(gop, 0);
-    if (EFI_ERROR(status)){
-        return status;
-    } else {
-        nativeMode = gop->Mode->Mode;
-        numModes = gop->Mode->MaxMode;
+    status = gop->QueryMode(gop, gop->Mode ? gop->Mode->Mode : 0, &infoSize, &info);
+    if (status == EFI_NOT_STARTED){
+        status = gop->SetMode(gop, 0);
+        if (!EFI_ERROR(status)){
+            status = gop->QueryMode(gop, gop->Mode->Mode, &infoSize, &info);
+        }
     }
+
+    if (EFI_ERROR(status)) return status;
+    *nativeMode = gop->Mode->Mode;
+    *numModes = gop->Mode->MaxMode;
     return EFI_SUCCESS;
 }
 
