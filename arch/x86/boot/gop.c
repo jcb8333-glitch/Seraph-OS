@@ -23,7 +23,7 @@ static EFI_STATUS locate_gop(void){
 
 static EFI_STATUS get_current_mode(void){
     EFI_STATUS status;
-    EFI_GRAPHICS_OUTPUT_PROTOCOL_INFORMATION* info;
+    EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* info;
     UINTN infoSize, numModes, nativeMode;
 
     status = gop->QueryMode(gop, 
