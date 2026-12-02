@@ -40,6 +40,7 @@ typedef void* EFI_HANDLE;
 #define EFI_ACCESS_DENIED       (15 | EFI_ERR_BIT)
 #define EFI_SECURITY_VIOLATION  (16 | EFI_ERR_BIT)
 #define EFI_TIMEOUT             (18 | EFI_ERR_BIT)
+#define EFI_NOT_STARTED         (19 | EFI_ERR_BIT)
 #define EFI_ABORTED             (21 | EFI_ERR_BIT)
 
 #define EFI_ERROR(s) (((EFI_STATUS)(s)) & EFI_ERR_BIT)
