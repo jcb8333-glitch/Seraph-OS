@@ -9,6 +9,7 @@
 #define BOOT_PARAMS_MAGIC 0x48505253u
 #define BOOT_PARAMS_VERSION 1u
 #define BOOT_FLAG_ID_MAPPED (1ULL << 0)
+#define BOOT_FLAG_FRAMEBUFFER (1ULL << 1)
 
 #include <stddef.h>
 #include <os/efi.h>
@@ -79,6 +80,25 @@ typedef struct {
     UINT64 efi_runtime_services;
 } FirmwareData;
 
+typedef enum {
+    BOOT_FB_NONE = 0,
+    BOOT_FB_RGBX8,
+    BOOT_FB_BGRX8,
+    BOOT_FB_BITMASK
+} BootFramebufFormat;
+
+typedef struct {
+    UINT64 base;
+    UINT64 size;
+    UINT32 width, height;
+    UINT32 pitch;
+    UINT32 bpp;
+    UINT8  red_pos, red_size;
+    UINT8  green_pos, green_size;
+    UINT8  blue_pos, blue_size;
+    UINT8  rsvd_pos, rsvd_size;
+} BootFramebuffer;
+
 /*
  * Data in this struct is filled during boot services
  * and used to prepare for control to be passed to the
@@ -104,6 +124,7 @@ struct boot_param_block {
     FirmwareData firmwInfo;
     UINT64 loader_base;
     UINT64 loader_size;
+    BootFramebuffer fb;
 }__attribute__((packed));
 
 // memory.c
