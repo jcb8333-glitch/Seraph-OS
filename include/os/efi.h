@@ -38,10 +38,10 @@ typedef void* EFI_HANDLE;
 #define EFI_OUT_OF_RESOURCES    (9 | EFI_ERR_BIT)
 #define EFI_NOT_FOUND           (14 | EFI_ERR_BIT)
 #define EFI_ACCESS_DENIED       (15 | EFI_ERR_BIT)
-#define EFI_SECURITY_VIOLATION  (16 | EFI_ERR_BIT)
 #define EFI_TIMEOUT             (18 | EFI_ERR_BIT)
 #define EFI_NOT_STARTED         (19 | EFI_ERR_BIT)
 #define EFI_ABORTED             (21 | EFI_ERR_BIT)
+#define EFI_SECURITY_VIOLATION  (26 | EFI_ERR_BIT)
 
 #define EFI_ERROR(s) (((EFI_STATUS)(s)) & EFI_ERR_BIT)
 
@@ -122,6 +122,7 @@ typedef struct {
 typedef enum {
     PixelRedGreenBlueReserved8BitPerColor,
     PixelBlueGreenRedReserved8BitPerColor,
+    PixelBitMask,
     PixelBltOnly,
     PixelFormatMax
 } EFI_GRAPHICS_PIXEL_FORMAT;
@@ -132,7 +133,7 @@ typedef struct {
     UINT32                      VerticalResolution;
     EFI_GRAPHICS_PIXEL_FORMAT   PixelFormat;
     EFI_PIXEL_BITMASK           PixelInformation;
-    UINT32                      PixelsPerScanLine;
+    UINT32                      PixelPerScanLine;
 } EFI_GRAPHICS_OUTPUT_MODE_INFORMATION;
 
 typedef struct {
@@ -144,21 +145,11 @@ typedef struct {
     UINTN                                   FrameBufferSize;
 } EFI_GRAPHICS_OUTPUT_PROTOCOL_MODE;
 
-
-typedef struct {
-    UINT32                              Version;
-    UINT32                              HorizontalResolution;
-    UINT32                              VerticalResolution;
-    EFI_GRAPHICS_PIXEL_FORMAT     PixelFormat;
-    EFI_PIXEL_BITMASK                   PixelInformation;
-    UINT32                              PixelPerScanLine;
-} EFI_GRAPHICS_OUTPUT_PROTOCOL_INFORMATION;
-
 typedef EFI_STATUS(EFIAPI* EFI_GRAPHICS_OUTPUT_PROTOCOL_QUERY_MODE)(
-    EFI_GRAPHICS_OUTPUT_PROTOCOL*               This,
+    struct EFI_GRAPHICS_OUTPUT_PROTOCOL*               This,
     UINT32                                      ModeNumber,
     UINTN*                                      SizeOfInfo,
-    EFI_GRAPHICS_OUTPUT_PROTOCOL_INFORMATION**  Info
+    EFI_GRAPHICS_OUTPUT_MODE_INFORMATION**  Info
 );
 
 typedef EFI_STATUS (EFIAPI* EFI_GRAPHICS_OUTPUT_PROTOCOL_SET_MODE)(
