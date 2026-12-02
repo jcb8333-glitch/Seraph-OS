@@ -40,5 +40,17 @@ static EFI_STATUS get_current_mode(UINT32* nativeMode, UINT32* numModes){
     return EFI_SUCCESS;
 }
 
+static EFI_STATUS get_modes(UINT32* numModes){
+    EFI_STATUS status;
+    EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* info = NULL;
+    UINTN infoSize = 0;
+
+    for (int i = 0; i < numModes; i++){
+        status = gop->QueryMode(gop, i, &infoSize, &info);
+        if (EFI_ERROR(status)) return status;
+    }
+    return EFI_SUCCESS;
+}
+
 
 
