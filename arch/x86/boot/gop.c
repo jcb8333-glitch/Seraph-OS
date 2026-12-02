@@ -52,5 +52,13 @@ static EFI_STATUS get_modes(UINT32* numModes){
     return EFI_SUCCESS;
 }
 
+static EFI_STATUS set_mode(UINT32 mode){
+    EFI_STATUS status;
 
+    status = gop->SetMode(gop, mode);
+    if (EFI_ERROR(status)){
+        return status;
+    }
+    return EFI_SUCCESS;
+}
 
