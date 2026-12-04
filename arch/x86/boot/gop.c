@@ -15,6 +15,10 @@ extern EFI_BOOT_SERVICES* sBS;
 EFI_GUID gop_guid = EFI_GRAPHICS_OUTPUT_PROTOCOL_GUID;
 EFI_GRAPHICS_OUTPUT_PROTOCOL* gop;
 
+static int usable_mode(const EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* i){
+    return i->PixelFormat != PixelBltOnly && i->PixelFormat < PixelFormatMax;
+}
+
 static EFI_STATUS gop_start(void){
     EFI_STATUS status = sBS->LocateProtocol(&gop_guid, NULL, (void**)&gop);
     if (EFI_ERROR(status)) return status;
