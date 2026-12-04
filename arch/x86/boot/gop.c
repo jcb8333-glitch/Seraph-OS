@@ -1,4 +1,5 @@
 #include "os/efi.h"
+#include "boot.h"
 #include <stddef.h>
 
 enum efi_cmdline_opt {
@@ -14,10 +15,13 @@ extern EFI_BOOT_SERVICES* sBS;
 EFI_GUID gop_guid = EFI_GRAPHICS_OUTPUT_PROTOCOL_GUID;
 EFI_GRAPHICS_OUTPUT_PROTOCOL* gop;
 
-static EFI_STATUS locate_gop(void){
-    EFI_STATUS status;
+static EFI_STATUS gop_start(void){
+    EFI_STATUS status = sBS->LocateProtocol(&gop_guid, NULL, (void**)&gop);
+    if (EFI_ERROR(status)) return status;
 
-    status = sBS->LocateProtocol(&gop_guid, NULL, (void**)&gop);
+    if (gop->Mode == NULL || gop->Mode->Info == NULL){
+        status = gop->SetMode(gop, 0);
+    }
     return status;
 }
 
@@ -52,13 +56,32 @@ static EFI_STATUS get_modes(UINT32* numModes){
     return EFI_SUCCESS;
 }
 
-static EFI_STATUS set_mode(UINT32 mode){
-    EFI_STATUS status;
+static EFI_STATUS choose_gop_mode(UINT32* best){
+    UINT64 best_px = 0;
+    *best = gop->Mode->Mode;
 
-    status = gop->SetMode(gop, mode);
-    if (EFI_ERROR(status)){
-        return status;
+    for (int m = 0; m < gop->Mode->MaxMode; m++){
+        EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* info = NULL;
+        UINTN size = 0;
+
+        if (EFI_ERRORO(gop->QueryMode(gop, m, &size, &info))) continue;
+        UINT64 px = (UINT64)info->HorizontalResolution * info->VerticalResolution;
+        if (usable_mode(info) && px > best_px){
+            best_px = px;
+            *best = m;
+        }
+        sBS->FreePool(info);
     }
-    return EFI_SUCCESS;
+    return best_px ? EFI_SUCCESS : EFI_UNSUPPORTED;
 }
 
+EFI_STATUS gop_init(struct boot_param_block* params){
+    EFI_STATUS status;
+    
+    if ((status = gop_start()) != EFI_SUCCESS) return status;
+    
+    status = set_gop_mode(0);
+    if (EFI_ERROR(status)) return status;
+
+    return EFI_SUCCESS;
+}
