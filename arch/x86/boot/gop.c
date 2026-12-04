@@ -81,11 +81,13 @@ static EFI_STATUS choose_gop_mode(UINT32* best){
 
 EFI_STATUS gop_init(struct boot_param_block* params){
     EFI_STATUS status;
+    UINT32 best;
     
     if ((status = gop_start()) != EFI_SUCCESS) return status;
+    if ((status = choose_gop_mode(&best)) != EFI_SUCCESS) return status;
     
-    status = set_gop_mode(0);
-    if (EFI_ERROR(status)) return status;
+    if (best != gop->Mode->Mode && EFI_ERROR(status = gop->SetMode(gop, best)))
+        return status;
 
     return EFI_SUCCESS;
 }
