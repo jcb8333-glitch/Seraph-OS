@@ -127,6 +127,9 @@ struct boot_param_block {
     BootFramebuffer fb;
 }__attribute__((packed));
 
+// gop.c
+EFI_STATUS gop_init(struct boot_param_block* params);
+
 // memory.c
 extern UINTN EfiMapKey;
 EFI_STATUS detect_memory(struct boot_param_block* params);

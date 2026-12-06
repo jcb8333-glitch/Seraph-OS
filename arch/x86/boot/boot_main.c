@@ -58,6 +58,11 @@ void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
     /* Get boot header */
     init_boot_params(handle, sys_table);
 
+    /* Init boot grpahics */
+    if(gop_init(&boot_params) == EFI_SUCCESS){
+        /* logging */
+    }
+
     /* Init console */
     console_init();
 
