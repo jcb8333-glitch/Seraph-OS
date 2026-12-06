@@ -155,6 +155,6 @@ EFI_STATUS gop_init(struct boot_param_block* params){
         return status;
 
     status = gop_fill_fb(&params->fb);
-
+    if (!EFI_ERROR(status)) params->hdr.flags |= BOOT_FLAG_FRAMEBUFFER;
     return EFI_SUCCESS;
 }
