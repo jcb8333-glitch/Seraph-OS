@@ -132,7 +132,7 @@ EFI_STATUS gop_init(struct boot_param_block* params);
 
 // log.c
 static inline void boot_log(void); // print inputted string to boot console
-static inline void plot_pixel(int x, int y, uint32_t pixel);
+static inline void gop_test(void);
 
 // memory.c
 extern UINTN EfiMapKey;

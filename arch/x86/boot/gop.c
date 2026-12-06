@@ -135,7 +135,7 @@ static EFI_STATUS gop_fill_fb(BootFramebuffer* fb){
         for (int i = 0; i < 4; i++) if (e[i] > end) end = e[i];
 
         fb->base = gop->Mode->FrameBufferBase;
-        fb->pitch = inf->PixelPerScanLine * (fb->bpp / 8);
+        fb->pitch = inf->PixelPerScanLine * 4;
         fb->size = gop->Mode->FrameBufferSize;
         fb->width = inf->HorizontalResolution;
         fb->height = inf->VerticalResolution;

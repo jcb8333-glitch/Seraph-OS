@@ -70,10 +70,11 @@ void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
     /* Init boot grpahics */
     if(gop_init(&boot_params) == EFI_SUCCESS){
         /* logging */
+        gop_test();
     }
+    halt_boot();
 
     /* Init console */
-    console_init();
 
     /* Exit boot services */
     status = exit_boot(handle);
