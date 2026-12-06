@@ -82,7 +82,7 @@ static EFI_STATUS choose_gop_mode(UINT32* best){
         EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* info = NULL;
         UINTN size = 0;
 
-        if (EFI_ERRORO(gop->QueryMode(gop, m, &size, &info))) continue;
+        if (EFI_ERROR(gop->QueryMode(gop, m, &size, &info))) continue;
         UINT64 px = (UINT64)info->HorizontalResolution * info->VerticalResolution;
         if (usable_mode(info) && px > best_px){
             best_px = px;

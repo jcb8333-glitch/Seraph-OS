@@ -131,7 +131,7 @@ struct boot_param_block {
 EFI_STATUS gop_init(struct boot_param_block* params);
 
 // log.c
-static inline void boot_log(void); // print inputted string to boot console
+//static inline void boot_log(void); print inputted string to boot console
 void gop_test(void);
 
 // memory.c

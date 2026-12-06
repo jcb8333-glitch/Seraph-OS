@@ -27,6 +27,8 @@ LDFLAGS += -Wl,-e,boot_main
 # Sources
 SOURCES := \
 	boot_main.c \
+	gop.c \
+	log.c \
 	memory.c \
 	$(INCLUDE)/libc/string.c
 

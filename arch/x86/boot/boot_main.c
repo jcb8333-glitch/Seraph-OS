@@ -1,7 +1,6 @@
 #include "boot.h"
 #include "boot_io.h"
 #include "libc/string.h"
-#include "console.h"
 
 EFI_SYSTEM_TABLE* sST = NULL;
 EFI_BOOT_SERVICES* sBS = NULL;

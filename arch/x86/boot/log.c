@@ -10,7 +10,7 @@ static inline void plot_pixel(int x, int y, uint32_t pixel){
 
 static uint32_t pack_color_mask(uint8_t c, uint32_t mask){
     if (mask == 0) return 0;
-    uint32_t shift = (uint32_t)__builtin_ctz__(mask);
+    uint32_t shift = (uint32_t)__builtin_ctz(mask);
     uint32_t size = (uint32_t)__builtin_popcount(mask >> shift);
     return ((uint32_t)c >> (8 - size)) << shift;
 }
