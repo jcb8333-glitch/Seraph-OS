@@ -9,6 +9,15 @@ struct port_io_ops p_io_ops;
 struct boot_param_block boot_params __attribute__((aligned(16)));
 
 
+/**
+ * The following is a debug function to halt booting
+ */
+static void __attribute__((noreturn)) halt_boot(void){
+    for (;;){
+        __asm__ volatile("cli; hlt");
+    }
+}
+
 static void init_boot_params(EFI_HANDLE image, EFI_SYSTEM_TABLE* gST){
     
     memset(&boot_params, 0x0, sizeof(boot_params));
