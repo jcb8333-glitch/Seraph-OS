@@ -75,7 +75,7 @@ void init_boot_log(void){
     if (gop == NULL || gop->Mode == NULL || gop->Mode->Info == NULL)return;
     const EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* info = gop->Mode->Info;
 
-    con.scale = info->HorizontalResolution >= 1600 ? 2 : 1;
+    con.scale = info->HorizontalResolution >= 1600 ? 4 : 1;
     con.numCols = info->HorizontalResolution / (FONT_W * con.scale);
     con.numRows = info->VerticalResolution / (FONT_H * con.scale);
 
