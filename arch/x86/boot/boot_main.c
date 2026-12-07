@@ -1,13 +1,21 @@
 #include "boot.h"
 #include "boot_io.h"
 #include "libc/string.h"
-#include "console.h"
 
 EFI_SYSTEM_TABLE* sST = NULL;
 EFI_BOOT_SERVICES* sBS = NULL;
 struct port_io_ops p_io_ops;
 struct boot_param_block boot_params __attribute__((aligned(16)));
 
+
+/**
+ * The following is a debug function to halt booting
+ */
+static void __attribute__((noreturn)) halt_boot(void){
+    for (;;){
+        __asm__ volatile("cli; hlt");
+    }
+}
 
 static void init_boot_params(EFI_HANDLE image, EFI_SYSTEM_TABLE* gST){
     
@@ -61,10 +69,11 @@ void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
     /* Init boot grpahics */
     if(gop_init(&boot_params) == EFI_SUCCESS){
         /* logging */
+        gop_test();
     }
+    halt_boot();
 
     /* Init console */
-    console_init();
 
     /* Exit boot services */
     status = exit_boot(handle);

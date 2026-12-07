@@ -82,7 +82,7 @@ static EFI_STATUS choose_gop_mode(UINT32* best){
         EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* info = NULL;
         UINTN size = 0;
 
-        if (EFI_ERRORO(gop->QueryMode(gop, m, &size, &info))) continue;
+        if (EFI_ERROR(gop->QueryMode(gop, m, &size, &info))) continue;
         UINT64 px = (UINT64)info->HorizontalResolution * info->VerticalResolution;
         if (usable_mode(info) && px > best_px){
             best_px = px;
@@ -135,7 +135,7 @@ static EFI_STATUS gop_fill_fb(BootFramebuffer* fb){
         for (int i = 0; i < 4; i++) if (e[i] > end) end = e[i];
 
         fb->base = gop->Mode->FrameBufferBase;
-        fb->pitch = inf->PixelPerScanLine * (fb->bpp / 8);
+        fb->pitch = inf->PixelPerScanLine * 4;
         fb->size = gop->Mode->FrameBufferSize;
         fb->width = inf->HorizontalResolution;
         fb->height = inf->VerticalResolution;
