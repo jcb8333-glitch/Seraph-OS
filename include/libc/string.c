@@ -62,8 +62,8 @@ int memcmp(void* seg1, void* seg2, size_t len){
     int res = 0;
 
     if(len >= sizeof(unsigned long)){
-        const unsigned long* u1 = seg1;
-        const unsigned long* u2 = seg2;
+        unsigned long* u1 = seg1;
+        unsigned long* u2 = seg2;
         do {
             if (get_unaligned(u1) != get_unaligned(u2))
                 break;

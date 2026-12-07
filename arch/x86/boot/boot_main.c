@@ -69,7 +69,8 @@ void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
     /* Init boot grpahics */
     if(gop_init(&boot_params) == EFI_SUCCESS){
         /* logging */
-        gop_test();
+        init_boot_log();
+        console_write_glyph(0,0, 'a', 4294967295);
     }
     halt_boot();
 

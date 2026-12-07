@@ -1,8 +1,18 @@
 #include "boot.h"
+#include "os/font.h"
 
 extern EFI_GRAPHICS_OUTPUT_PROTOCOL* gop;
 
-static inline void plot_pixel(int x, int y, uint32_t pixel){
+static struct {
+    int ready;
+    uint32_t row, col;
+    uint32_t numRows, numCols;
+    uint32_t scale;
+    uint32_t fg, bg;
+    uint32_t c_ok, c_fail, c_frame;
+} con;
+
+static inline void plot_pixel(uint32_t x, uint32_t y, uint32_t pixel){
     const EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* info = gop->Mode->Info;
     if (x >= info->HorizontalResolution || y >= info->VerticalResolution) return;
 
@@ -57,6 +67,40 @@ void gop_test(void){
     for (uint32_t y = 0; y < h; y++){
         for(uint32_t x = 0; x < w; x++){
             plot_pixel(x, y, color[(uint64_t)x * 8 / w]);
+        }
+    }
+}
+
+void init_boot_log(void){
+    if (gop == NULL || gop->Mode == NULL || gop->Mode->Info == NULL)return;
+    const EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* info = gop->Mode->Info;
+
+    con.scale = info->HorizontalResolution >= 1600 ? 2 : 1;
+    con.numCols = info->HorizontalResolution / (FONT_W * con.scale);
+    con.numRows = info->VerticalResolution / (FONT_H * con.scale);
+
+    con.fg = pack_rgb(192,192,192);
+    con.bg = pack_rgb(0,0,0);
+    con.c_ok = pack_rgb(0,192,0);
+    con.c_fail = pack_rgb(192,0,0);
+    con.c_frame = pack_rgb(192,192,192);
+    con.col = con.row = 0;
+    con.ready = 1;
+}
+
+void console_write_glyph(uint32_t col, uint32_t row, char c, uint32_t fg){
+    const unsigned char* glyph = font8x8[c];
+    const uint32_t x0 = col * FONT_W * con.scale;
+    const uint32_t y0 = row * FONT_H * con.scale;
+
+    for (uint32_t gy = 0; gy < FONT_H; gy++){
+        for (uint32_t gx = 0; gx < FONT_W; gx++){
+            uint32_t color = (glyph[gy] >> gx) & 1 ? fg : con.bg;
+            for (uint32_t sy = 0; sy < con.scale; sy++){
+                for (uint32_t sx = 0; sx < con.scale; sx++){
+                    plot_pixel(x0 + gx * con.scale + sx, y0 + gy * con.scale + sy, color);
+                }
+            }
         }
     }
 }
