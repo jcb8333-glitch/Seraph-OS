@@ -6,6 +6,8 @@ static inline void plot_pixel(int x, int y, uint32_t pixel){
     const EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* info = gop->Mode->Info;
     if (x >= info->HorizontalResolution || y >= info->VerticalResolution) return;
 
+    volatile uint32_t* fb = (volatile uint32_t*)(uintptr_t)gop->Mode->FrameBufferBase;
+    fb[(uint64_t)y * info->PixelPerScanLine + x] = pixel;
 }
 
 static uint32_t pack_color_mask(uint8_t c, uint32_t mask){
