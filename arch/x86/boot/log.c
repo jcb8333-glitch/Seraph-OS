@@ -89,7 +89,7 @@ void init_boot_log(void){
     con.ready = 1;
 }
 
-void console_write_glyph(uint32_t col, uint32_t row, char c, uint32_t fg){
+static void console_write_glyph(uint32_t col, uint32_t row, char c, uint32_t fg){
     const unsigned char* glyph = font8x8[c];
     const uint32_t x0 = col * FONT_W * con.scale;
     const uint32_t y0 = row * FONT_H * con.scale;
@@ -135,4 +135,11 @@ static void console_newline(void){
         con.row = con.numRows -1;
         console_scroll();
     }
+}
+
+static void console_put_c(char c, uint32_t color){
+    if (c == '\n') {console_newline(); return;}
+    if (c == '\r') {con.col = 0; return;}
+    if (con.col >= con.numCols) con_newline();
+    console_write_glyph(con.col++, con.row, c, color);
 }
