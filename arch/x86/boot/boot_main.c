@@ -70,11 +70,9 @@ void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
     if(gop_init(&boot_params) == EFI_SUCCESS){
         /* logging */
         init_boot_log();
-        console_write_glyph(0,0, 'a', 4294967295);
+        console_put_s("Hello world!", 15921906);
     }
     halt_boot();
-
-    /* Init console */
 
     /* Exit boot services */
     status = exit_boot(handle);

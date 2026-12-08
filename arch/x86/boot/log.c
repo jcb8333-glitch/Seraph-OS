@@ -118,7 +118,7 @@ void clear_console(void){
 static void console_scroll(void){
     const EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* info = gop->Mode->Info;
     const uint32_t cellHeight = 8 * con.scale;
-    uint32_t* fb = (uint32_t)(uintptr_t)gop->Mode->FrameBufferBase;
+    uint32_t* fb = (uint32_t*)(uintptr_t)gop->Mode->FrameBufferBase;
     memmove(fb, fb + (uint64_t)cellHeight * info->PixelPerScanLine, 
         (uint64_t)(info->VerticalResolution - cellHeight) * info->PixelPerScanLine * 4);
 
@@ -140,10 +140,10 @@ static void console_newline(void){
 static void console_put_c(char c, uint32_t color){
     if (c == '\n') {console_newline(); return;}
     if (c == '\r') {con.col = 0; return;}
-    if (con.col >= con.numCols) con_newline();
+    if (con.col >= con.numCols) console_newline();
     console_write_glyph(con.col++, con.row, c, color);
 }
 
-static void console_put_s(const char* str, uint32_t color){
+void console_put_s(const char* str, uint32_t color){
     while (*str) console_put_c(*str++, color);
 }
