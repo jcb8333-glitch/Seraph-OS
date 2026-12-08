@@ -143,3 +143,7 @@ static void console_put_c(char c, uint32_t color){
     if (con.col >= con.numCols) con_newline();
     console_write_glyph(con.col++, con.row, c, color);
 }
+
+static void console_put_s(const char* str, uint32_t color){
+    while (*str) console_put_c(*str++, color);
+}
