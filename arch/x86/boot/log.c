@@ -1,5 +1,6 @@
 #include "boot.h"
 #include "os/font.h"
+#include "libc/string.h"
 
 extern EFI_GRAPHICS_OUTPUT_PROTOCOL* gop;
 
@@ -111,5 +112,27 @@ void clear_console(void){
         for (uint32_t x = 0; x < info->HorizontalResolution; x++){
             plot_pixel(x,y,con.bg);
         }
+    }
+}
+
+static void console_scroll(void){
+    const EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* info = gop->Mode->Info;
+    const uint32_t cellHeight = 8 * con.scale;
+    uint32_t* fb = (uint32_t)(uintptr_t)gop->Mode->FrameBufferBase;
+    memmove(fb, fb + (uint64_t)cellHeight * info->PixelPerScanLine, 
+        (uint64_t)(info->VerticalResolution - cellHeight) * info->PixelPerScanLine * 4);
+
+    for (uint32_t y = info->VerticalResolution - cellHeight; y < info->VerticalResolution; y++){
+        for (uint32_t x = 0; x < info->HorizontalResolution; x++){
+            plot_pixel(x, y, con.bg);
+        }
+    }
+}
+
+static void console_newline(void){
+    con.col = 0;
+    if ( ++con.row >= con.numRows){
+        con.row = con.numRows -1;
+        console_scroll();
     }
 }
