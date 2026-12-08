@@ -147,3 +147,15 @@ static void console_put_c(char c, uint32_t color){
 void console_put_s(const char* str, uint32_t color){
     while (*str) console_put_c(*str++, color);
 }
+
+void console_print_status(EFI_STATUS status){
+    if (EFI_ERROR(status)){
+        console_put_c('[', GOP_WHITE);
+        console_put_s(" FAIL ", GOP_RED);
+        console_put_c(']', GOP_WHITE);
+    } else {
+        console_put_c('[', GOP_WHITE);
+        console_put_s(" OK ", GOP_GREEN);
+        console_put_c(']', GOP_WHITE);
+    }
+}

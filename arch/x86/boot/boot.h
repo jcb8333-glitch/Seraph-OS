@@ -147,6 +147,7 @@ void gop_test(void);
 void init_boot_log(void);
 void clear_console(void);
 void console_put_s(const char* str, uint32_t color);
+void console_print_status(EFI_STATUS status);
 
 // memory.c
 extern UINTN EfiMapKey;
