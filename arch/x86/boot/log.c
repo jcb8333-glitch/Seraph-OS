@@ -10,7 +10,7 @@ static struct {
     uint32_t numRows, numCols;
     uint32_t scale;
     uint32_t fg, bg;
-    uint32_t c_ok, c_fail, c_frame;
+    uint32_t c_ok, c_fail;
 } con;
 
 static inline void plot_pixel(uint32_t x, uint32_t y, uint32_t pixel){
@@ -28,46 +28,25 @@ static uint32_t pack_color_mask(uint8_t c, uint32_t mask){
     return ((uint32_t)c >> (8 - size)) << shift;
 }
 
-uint32_t pack_rgb(uint8_t r, uint8_t g, uint8_t b){
-    const EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* info = gop->Mode->Info;
-    switch (info->PixelFormat){
-        case PixelRedGreenBlueReserved8BitPerColor:
-            return ((uint32_t)b << 16 | (uint32_t)g << 8) | r;
-        case PixelBlueGreenRedReserved8BitPerColor:
-            return ((uint32_t)r << 16 | (uint32_t)g << 8) | b;
-        case PixelBitMask:
-            return pack_color_mask(r, info->PixelInformation.RedMask) |
-                   pack_color_mask(g, info->PixelInformation.GreenMask) |
-                   pack_color_mask(b, info->PixelInformation.BlueMask);
-        default:
-            return 0;
-        }
-}
-
 void gop_test(void){
     if (gop == NULL || gop->Mode == NULL || gop->Mode->Info == NULL)return;
     const uint32_t w = gop->Mode->Info->HorizontalResolution;
     const uint32_t h = gop->Mode->Info->VerticalResolution;
 
-    static const uint8_t bars[8][3] = {
-        {255,255,255}, 
-        {255,255,0}, 
-        {0,255,255}, 
-        {0,255,0},
-        {255,0,255},
-        {255,0,0},
-        {0,0,255},
-        {0,0,0}
+    static const uint32_t bars[8] = {
+        GOP_WHITE, 
+        GOP_YELLOW, 
+        GOP_CYAN, 
+        GOP_GREEN,
+        GOP_MAGENTA,
+        GOP_RED,
+        GOP_BLUE,
+        GOP_BLACK
     };
-
-    uint32_t color[8];
-    for (int i = 0; i < 8; i++){
-        color[i] = pack_rgb(bars[i][0], bars[i][1], bars[i][2]);
-    }
 
     for (uint32_t y = 0; y < h; y++){
         for(uint32_t x = 0; x < w; x++){
-            plot_pixel(x, y, color[(uint64_t)x * 8 / w]);
+            plot_pixel(x, y, bars[(uint64_t)x * 8 / w]);
         }
     }
 }
@@ -80,11 +59,10 @@ void init_boot_log(void){
     con.numCols = info->HorizontalResolution / (FONT_W * con.scale);
     con.numRows = info->VerticalResolution / (FONT_H * con.scale);
 
-    con.fg = pack_rgb(192,192,192);
-    con.bg = pack_rgb(0,0,0);
-    con.c_ok = pack_rgb(0,192,0);
-    con.c_fail = pack_rgb(192,0,0);
-    con.c_frame = pack_rgb(192,192,192);
+    con.fg = GOP_WHITE;
+    con.bg = GOP_BLACK;
+    con.c_ok = GOP_GREEN;
+    con.c_fail = GOP_RED;
     con.col = con.row = 0;
     con.ready = 1;
 }
@@ -148,14 +126,17 @@ void console_put_s(const char* str, uint32_t color){
     while (*str) console_put_c(*str++, color);
 }
 
+void boot_log_step(const char* msg){
+    if (con.col != 0) console_newline();
+    console_put_s(msg, con.fg);
+}
+
 void console_print_status(EFI_STATUS status){
-    if (EFI_ERROR(status)){
-        console_put_c('[', GOP_WHITE);
-        console_put_s(" FAIL ", GOP_RED);
-        console_put_c(']', GOP_WHITE);
-    } else {
-        console_put_c('[', GOP_WHITE);
-        console_put_s(" OK ", GOP_GREEN);
-        console_put_c(']', GOP_WHITE);
-    }
+    int ok = !EFI_ERROR(status);
+
+    console_put_c('[', con.fg);
+    console_put_s(ok ? " OK " : " FAIL ", ok ? con.c_ok : con.c_fail);
+    console_put_c(']', con.fg);
+
+    console_newline();
 }
