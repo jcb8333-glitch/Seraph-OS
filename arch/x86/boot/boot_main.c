@@ -70,7 +70,7 @@ void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
     if(gop_init(&boot_params) == EFI_SUCCESS){
         /* logging */
         init_boot_log();
-        console_put_s("Hello world!", 15921906);
+        console_put_s("Hello world!", GOP_WHITE);
     }
     halt_boot();
 

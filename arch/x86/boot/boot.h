@@ -99,6 +99,18 @@ typedef struct {
     UINT8  rsvd_pos, rsvd_size;
 } BootFramebuffer;
 
+typedef enum {
+    GOP_BLACK = 0x00,
+    GOP_WHITE = 0xFFFFFF,
+    GOP_RED = 0xFF0000,
+    GOP_GREEN = 0x00FF00,
+    GOP_BLUE = 0x0000FF,
+    GOP_YELLOW = 0xFFFF00,
+    GOP_CYAN = 0x00FFFF,
+    GOP_MAGENTA = 0xFF00FF,
+    GOP_GRAY = 0x595959
+} efi_cmdline_color;
+
 /*
  * Data in this struct is filled during boot services
  * and used to prepare for control to be passed to the
