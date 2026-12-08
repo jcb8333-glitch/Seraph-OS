@@ -104,3 +104,12 @@ void console_write_glyph(uint32_t col, uint32_t row, char c, uint32_t fg){
         }
     }
 }
+
+void clear_console(void){
+    const EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* info = gop->Mode->Info;
+    for (uint32_t y = 0; y < info->VerticalResolution; y++){
+        for (uint32_t x = 0; x < info->HorizontalResolution; x++){
+            plot_pixel(x,y,con.bg);
+        }
+    }
+}
