@@ -67,7 +67,7 @@ static EFI_STATUS get_modes(UINT32* numModes){
     EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* info = NULL;
     UINTN infoSize = 0;
 
-    for (int i = 0; i < numModes; i++){
+    for (uint32_t i = 0; i < *numModes; i++){
         status = gop->QueryMode(gop, i, &infoSize, &info);
         if (EFI_ERROR(status)) return status;
     }
@@ -78,7 +78,7 @@ static EFI_STATUS choose_gop_mode(UINT32* best){
     UINT64 best_px = 0;
     *best = gop->Mode->Mode;
 
-    for (int m = 0; m < gop->Mode->MaxMode; m++){
+    for (UINT32 m = 0; m < gop->Mode->MaxMode; m++){
         EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* info = NULL;
         UINTN size = 0;
 

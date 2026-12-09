@@ -99,6 +99,19 @@ typedef struct {
     UINT8  rsvd_pos, rsvd_size;
 } BootFramebuffer;
 
+typedef enum {
+    GOP_BLACK = 0x00,
+    GOP_WHITE = 0xFFFFFF,
+    GOP_RED = 0xFF0000,
+    GOP_GREEN = 0x00FF00,
+    GOP_BLUE = 0x0000FF,
+    GOP_YELLOW = 0xFFFF00,
+    GOP_CYAN = 0x00FFFF,
+    GOP_MAGENTA = 0xFF00FF,
+    GOP_DARK_GRAY = 0x404040,
+    GOP_LIGHT_GRAY = 0xB8B8B8
+} efi_cmdline_color;
+
 /*
  * Data in this struct is filled during boot services
  * and used to prepare for control to be passed to the
@@ -131,8 +144,11 @@ struct boot_param_block {
 EFI_STATUS gop_init(struct boot_param_block* params);
 
 // log.c
-//static inline void boot_log(void); print inputted string to boot console
 void gop_test(void);
+void init_boot_log(void);
+void clear_console(void);
+void boot_log(const char* str, EFI_STATUS status);
+void boot_console_write(const char* msg);
 
 // memory.c
 extern UINTN EfiMapKey;
