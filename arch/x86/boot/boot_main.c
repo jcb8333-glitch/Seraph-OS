@@ -45,6 +45,7 @@ static EFI_STATUS exit_boot(EFI_HANDLE handle){
     EFI_STATUS status;
 
     status = detect_memory(&boot_params);
+    boot_log("Detecting memory . . . ", status);
     if (EFI_ERROR(status)) return status;
 
     for(int n = 0; n < 2; n++){
@@ -68,15 +69,14 @@ void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
 
     /* Init boot grpahics */
     if(gop_init(&boot_params) == EFI_SUCCESS){
-        /* logging */
-        status = EFI_SUCCESS;
         init_boot_log();
-        console_put_s("Hello world . . . ", GOP_WHITE);
-        console_print_status(status);
+        boot_console_write("Boot logging started");
+
+        /* Exit boot services */
+        status = exit_boot(&boot_params);
     }
     halt_boot();
 
     /* Exit boot services */
     status = exit_boot(handle);
-    if (status != EFI_SUCCESS) return;
 }

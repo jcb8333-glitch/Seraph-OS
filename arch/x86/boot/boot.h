@@ -108,7 +108,8 @@ typedef enum {
     GOP_YELLOW = 0xFFFF00,
     GOP_CYAN = 0x00FFFF,
     GOP_MAGENTA = 0xFF00FF,
-    GOP_GRAY = 0x595959
+    GOP_DARK_GRAY = 0x404040,
+    GOP_LIGHT_GRAY = 0xB8B8B8
 } efi_cmdline_color;
 
 /*
@@ -146,8 +147,8 @@ EFI_STATUS gop_init(struct boot_param_block* params);
 void gop_test(void);
 void init_boot_log(void);
 void clear_console(void);
-void console_put_s(const char* str, uint32_t color);
-void console_print_status(EFI_STATUS status);
+void boot_log(const char* str, EFI_STATUS status);
+void boot_console_write(const char* msg);
 
 // memory.c
 extern UINTN EfiMapKey;

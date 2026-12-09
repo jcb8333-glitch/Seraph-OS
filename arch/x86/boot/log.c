@@ -59,7 +59,7 @@ void init_boot_log(void){
     con.numCols = info->HorizontalResolution / (FONT_W * con.scale);
     con.numRows = info->VerticalResolution / (FONT_H * con.scale);
 
-    con.fg = GOP_WHITE;
+    con.fg = 0xe8e8e8;
     con.bg = GOP_BLACK;
     con.c_ok = GOP_GREEN;
     con.c_fail = GOP_RED;
@@ -95,7 +95,7 @@ void clear_console(void){
 
 static void console_scroll(void){
     const EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* info = gop->Mode->Info;
-    const uint32_t cellHeight = 8 * con.scale;
+    const uint32_t cellHeight = 16 * con.scale;
     uint32_t* fb = (uint32_t*)(uintptr_t)gop->Mode->FrameBufferBase;
     memmove(fb, fb + (uint64_t)cellHeight * info->PixelPerScanLine, 
         (uint64_t)(info->VerticalResolution - cellHeight) * info->PixelPerScanLine * 4);
@@ -131,7 +131,13 @@ void boot_log_step(const char* msg){
     console_put_s(msg, con.fg);
 }
 
-void console_print_status(EFI_STATUS status){
+void boot_console_write(const char* msg){
+    if (con.col != 0) console_newline();
+    console_put_s(msg, con.fg);
+    console_newline();
+}
+
+void boot_step_status(EFI_STATUS status){
     int ok = !EFI_ERROR(status);
 
     console_put_c('[', con.fg);
@@ -139,4 +145,9 @@ void console_print_status(EFI_STATUS status){
     console_put_c(']', con.fg);
 
     console_newline();
+}
+
+void boot_log(const char* msg, EFI_STATUS status){
+    boot_log_step(msg);
+    boot_step_status(status);
 }
