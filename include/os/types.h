@@ -5,3 +5,5 @@
 #define __aligned(x) __attribute__((aligned(x)))
 
 #endif // _COMP_TYPES
+
+// TODO: Add integer, bool type implementations

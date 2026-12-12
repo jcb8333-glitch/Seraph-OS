@@ -80,3 +80,5 @@ void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
     /* Exit boot services */
     status = exit_boot(handle);
 }
+
+// TODO: Implement ACPI, RSDP, kernel address randomization

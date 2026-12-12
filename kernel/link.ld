@@ -1,4 +1,7 @@
 ENTRY(kernel_main)
+
+KERNEL_VMA = 0xFFFFFFFF80000000;
+
 SECTIONS
 {
     . = KERNEL_VMA;
