@@ -61,6 +61,9 @@ void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
     sST = sys_table;
     sBS = sys_table->bootServices;
 
+    /* Prevent 5 minute firmware reset */
+    sBS->SetWatchdogTimer(0, 0, 0, NULL);
+
     /* Init std io */
     init_default_io_ops();
 
