@@ -21,14 +21,6 @@ struct srph_xsdt {
     uint64_t entries[];
 }__attribute__((packed));
 
-bool do_checksum(srph_xsdt_header* hdr){
-    unsigned char sum = 0;
-    for (int i = 0; i < hdr->Length; i++){
-        sum += ((char *) hdr)[i];
-    }
-    return sum == 0;
-}
-
 struct srph_xsdp {
     char Signature[8];
     uint8_t Checksum;
