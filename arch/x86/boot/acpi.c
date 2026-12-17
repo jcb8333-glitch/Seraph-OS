@@ -1,6 +1,7 @@
 #include "os/acpi.h"
 #include "os/efi.h"
 #include "os/efilib.h"
+#include "boot.h"
 #include <stddef.h>
 
 
@@ -34,18 +35,25 @@ void* find_rsdp(EFI_SYSTEM_TABLE* sys_table){
 // Validate XSDP checksum
 int valid_xsdp(void* ptr){
     const uint8_t* bytes = (const uint8_t*) ptr;
-    const struct srph_xsdp* a = (const struct srph_xsdp*) ptr;
+    const struct srph_xsdp* xsdp = (const struct srph_xsdp*) ptr;
 
-    if (a->Revision >= 2){
-        if (a->Length < sizeof(*a)) return 0;
-        if (tmp_sum(bytes, sizeof(*a)) != 0){
-            return 0;
-        }
+    if (tmp_sum(bytes, sizeof(*xsdp)) != 0){
+        return 0;
     }
 
-    if (tmp_sum(bytes, sizeof(*a)) != 0){
-        return 0;
+    if (xsdp->Revision >= 2){
+        if (xsdp->Length < sizeof(*xsdp)) return 0;
+        if (tmp_sum(bytes, sizeof(*xsdp)) != 0){
+            return 0;
+        }
     }
     return 1;
 }
 
+EFI_STATUS init_acpi(struct boot_param_block* params, EFI_SYSTEM_TABLE* sys_table){
+    void* rsdp = find_rsdp(sys_table);
+
+    params->firmwInfo.rsdp = rsdp;
+    params->firmwInfo.acpi_revision = ((const struct srph_xsdp*)rsdp)->Revision;
+    return EFI_SUCCESS;
+}
