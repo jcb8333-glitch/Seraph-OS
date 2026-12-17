@@ -38,15 +38,13 @@ int valid_rsdp(void* ptr){
     const uint8_t* bytes = (const uint8_t*) ptr;
     const srph_xsdp* xsdp = (const srph_xsdp*) ptr;
 
-    if (tmp_sum(bytes, sizeof(*xsdp)) != 0){
-        return 0;
-    }
+    if (memcmp(ptr, (void*)"RSD PTR ", 8) != 0) return 0;
+
+    if (tmp_sum(bytes, sizeof(*xsdp)) != 0) return 0;
 
     if (xsdp->Revision >= 2){
         if (xsdp->Length < sizeof(*xsdp)) return 0;
-        if (tmp_sum(bytes, sizeof(*xsdp)) != 0){
-            return 0;
-        }
+        if (tmp_sum(bytes, sizeof(*xsdp)) != 0) return 0;
     }
     return 1;
 }

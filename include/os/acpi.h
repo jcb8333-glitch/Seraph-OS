@@ -27,7 +27,7 @@ typedef struct {
     char OEMID[6];
     uint8_t Revision;
     uint32_t RsdtAddress;
-} srph_rsdp __attribute__((packed));
+} __attribute__((packed)) srph_rsdp;
 
 typedef struct {
     char Signature[8];
@@ -39,6 +39,6 @@ typedef struct {
     uint64_t XsdtAddress;
     uint8_t ExtendedChecksum;
     uint8_t reserved[3];
-} srph_xsdp __attribute__((packed));
+} __attribute__((packed)) srph_xsdp;
 
 #endif // _ACPI_H
