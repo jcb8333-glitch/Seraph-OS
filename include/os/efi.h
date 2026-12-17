@@ -11,6 +11,7 @@
 
 /* Basic types */
 typedef void VOID;
+typedef int16_t     INT16;
 typedef uintptr_t   UINTN;
 typedef uint8_t     UINT8;
 typedef uint16_t    UINT16;
@@ -347,6 +348,107 @@ static const EFI_GUID acpi_20_guid = {
 static const EFI_GUID acpi_10_guid = {
     0xeb9d2d30, 0x2d88, 0x11d3, {0x9a, 0x16, 0x00, 0x90, 0x27, 0x3f, 0xc1, 0x4d}
 };
+
+/* Runtime Services */
+typedef struct {
+    UINT16  Year;
+    UINT8   Month;
+    UINT8   Day;
+    UINT8   Hour;
+    UINT8   Minute;
+    UINT8   Second;
+    UINT8   Pad1;
+    UINT32  Nanosecond;
+    INT16   TimeZone;
+    UINT8   Daylight;
+    UINT8   Pad2;
+} EFI_TIME;
+
+typedef enum {
+    EfiResetCold,
+    EfiRestWarm,
+    EfiResetShutdown,
+    EfiResetPlatformSpecific
+} EFI_RESET_TYPE;
+
+typedef struct {
+    EFI_GUID    CapsuleGuid;
+    UINT32      HeaderSize;
+    UINT32      Flags;
+    UINT32      CapsuleImageSize;
+} EFI_CAPSULE_HEADER;
+
+typedef EFI_STATUS (EFIAPI* EFI_GET_TIME)(
+    EFI_TIME*               Time
+    EFI_TIME_CAPABILITIES*  Capabilities
+);
+typedef EFI_STATUS (EFIAPI* EFI_SET_TIME)(
+    EFI_TIME* Time
+);
+typedef EFI_STATUS (EFIAPI* EFI_GET_WAKEUP_TIME)(
+    BOOLEAN*    Enabled,
+    BOOLEAN*    Pending,
+    EFI_TIME*   Time
+);
+typedef EFI_STATUS (EFIAPI* EFI_SET_WAKEUP_TIME)(
+    BOOLEAN     Enable,
+    EFI_TIME*   Time
+);
+typedef EFI_STATUS (EFIAPI* EFI_SET_VIRTUAL_ADDRESS_MAP)(
+    UINTN                   MemoryMapSize,
+    UINTN                   DescriptorSize,
+    UINT32                  DescriptroVersion,
+    EFI_MEMORY_DESCRIPTOR*  VirtualMap
+);
+typedef EFI_STATUS (EFIAPI* EFI_CONVERT_POINTER)(
+    UINTN   DebugDisposition,
+    VOID**  Address
+);
+typedef EFI_STATUS (EFIAPI* EFI_GET_VARIABLE)(
+    CHAR16*     VariableName,
+    EFI_GUID*   VendorGuid,
+    UINT32*     Attributes,
+    UINTN*      DataSize,
+    VOID*       Data
+);
+typedef EFI_STATUS (EFIAPI* EFI_SET_VARIABLE)(
+    CHAR16*     VariableName,
+    EFI_GUID*   VendorGuid,
+    UINT32      Attribute,
+    UINTN       DataSize,
+    VOID*       Data
+);
+typedef EFI_STATUS (EFIAPI* EFI_GET_NEXT_VARIABLE_NAME)(
+    UINTN*      VariableNameSize,
+    CHAR16*     VariableName,
+    EFI_GUID*   VendorGuid
+);
+typedef EFI_STATUS (EFIAPI* EFI_GET_NEXT_HIGH_MONO_COUNT)(
+    UINT32* HighCount
+);
+typedef EFI_STATUS (EFIAPI* EFI_RESET_SYSTEM)(
+    EFI_RESET_TYPE  ResetType,
+    EFI_STATUS      ResetStatus,
+    UINTN           DataSize,
+    VOID*           ResetData
+);
+typedef EFI_STATUS (EFIAPI* EFI_QUERY_VARIABLE_INFO)(
+    UINT32  Attributes,
+    UINT64* MaximumVariableStorageSize,
+    UINT64* RemainingVariableStorageSize,
+    UINT64* MaximumVariableSize
+);
+typedef EFI_STATUS (EFIAPI* EFI_UPDATE_CAPSULE)(
+    EFI_CAPSULE_HEADER** CapsuleHeaderArray,
+    UINTN CapsuleCount,
+    EFI_PHYSICAL_ADDRESS ScatterGatherList
+);
+typedef EFI_STATUS (EFIAPI* EFI_QUERY_CAPSULE_CAPABILITIES)(
+    EFI_CAPSULE_HEADER**    CapsuleHeaderArray,
+    UINTN                   CapsuleCount,
+    UINT64*                 MaximumCapsuleSize,
+    EFI_RESET_TYPE*         ResetType 
+);
 
 /* Entry point signature */
 typedef EFI_STATUS (EFIAPI* EFI_IMAGE_ENTRY_POINT)(
