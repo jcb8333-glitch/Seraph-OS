@@ -154,4 +154,7 @@ void boot_console_write(const char* msg);
 extern UINTN EfiMapKey;
 EFI_STATUS detect_memory(struct boot_param_block* params);
 
+// acpi.c
+EFI_STATUS init_acpi(struct boot_param_block* params, EFI_SYSTEM_TABLE* sys_table);
+
 #endif // _BOOT_H

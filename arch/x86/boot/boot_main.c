@@ -75,10 +75,14 @@ void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
         init_boot_log();
         boot_console_write("Boot logging started");
 
-        /* Exit boot services */
-        status = exit_boot(&boot_params);
+        status = init_acpi(&boot_params, sys_table);
+        boot_log("Preparing ACPI",status);
+        
+        halt_boot();
+
+    } else {
+        halt_boot();
     }
-    halt_boot();
 
     /* Exit boot services */
     status = exit_boot(handle);

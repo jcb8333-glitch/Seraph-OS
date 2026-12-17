@@ -20,7 +20,7 @@ void* find_rsdp(EFI_SYSTEM_TABLE* sys_table){
     void* fallb = NULL;
     EFI_CONFIG_TABLE* entry = NULL;
 
-    for (int i = 0; i < sys_table->numTableEntries; i++){
+    for (UINTN i = 0; i < sys_table->numTableEntries; i++){
         entry = &sys_table->configTable[i];
         if (efi_guid_eq(&entry->vendorGUID, &acpi_20_guid)){
             return entry->vendorTable;
@@ -53,7 +53,7 @@ int valid_xsdp(void* ptr){
 EFI_STATUS init_acpi(struct boot_param_block* params, EFI_SYSTEM_TABLE* sys_table){
     void* rsdp = find_rsdp(sys_table);
 
-    params->firmwInfo.rsdp = rsdp;
+    params->firmwInfo.rsdp = (uint64_t)(UINTN)rsdp;
     params->firmwInfo.acpi_revision = ((const struct srph_xsdp*)rsdp)->Revision;
     return EFI_SUCCESS;
 }
