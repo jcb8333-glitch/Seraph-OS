@@ -3,6 +3,7 @@
 #include "os/efilib.h"
 #include "boot.h"
 #include <stddef.h>
+#include "libc/string.h"
 
 
 // Temporary helper to validate checksum
@@ -33,9 +34,9 @@ void* find_rsdp(EFI_SYSTEM_TABLE* sys_table){
 }
 
 // Validate XSDP checksum
-int valid_xsdp(void* ptr){
+int valid_rsdp(void* ptr){
     const uint8_t* bytes = (const uint8_t*) ptr;
-    const struct srph_xsdp* xsdp = (const struct srph_xsdp*) ptr;
+    const srph_xsdp* xsdp = (const srph_xsdp*) ptr;
 
     if (tmp_sum(bytes, sizeof(*xsdp)) != 0){
         return 0;
@@ -52,8 +53,12 @@ int valid_xsdp(void* ptr){
 
 EFI_STATUS init_acpi(struct boot_param_block* params, EFI_SYSTEM_TABLE* sys_table){
     void* rsdp = find_rsdp(sys_table);
+    if (rsdp == NULL || !valid_rsdp(rsdp)) return EFI_NOT_FOUND;
 
-    params->firmwInfo.rsdp = (uint64_t)(UINTN)rsdp;
-    params->firmwInfo.acpi_revision = ((const struct srph_xsdp*)rsdp)->Revision;
+    if (((const srph_rsdp*)rsdp)->Revision >= 2){
+        params->firmwInfo.rsdp = *(srph_xsdp*)rsdp;
+    } else {
+        memcpy(&params->firmwInfo.rsdp, rsdp, sizeof(srph_rsdp));
+    }
     return EFI_SUCCESS;
 }

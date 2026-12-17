@@ -21,7 +21,15 @@ struct srph_xsdt {
     uint64_t entries[];
 }__attribute__((packed));
 
-struct srph_xsdp {
+typedef struct {
+    char Signature[8];
+    uint8_t Checksum;
+    char OEMID[6];
+    uint8_t Revision;
+    uint32_t RsdtAddress;
+} srph_rsdp __attribute__((packed));
+
+typedef struct {
     char Signature[8];
     uint8_t Checksum;
     char OEMID[6];
@@ -31,6 +39,6 @@ struct srph_xsdp {
     uint64_t XsdtAddress;
     uint8_t ExtendedChecksum;
     uint8_t reserved[3];
-}__attribute__((packed));
+} srph_xsdp __attribute__((packed));
 
 #endif // _ACPI_H

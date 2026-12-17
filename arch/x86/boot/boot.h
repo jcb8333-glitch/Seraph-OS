@@ -13,6 +13,7 @@
 
 #include <stddef.h>
 #include <os/efi.h>
+#include <os/acpi.h>
 
 extern EFI_SYSTEM_TABLE* sST;
 extern EFI_BOOT_SERVICES* sBS;
@@ -74,10 +75,13 @@ typedef struct {
 } BootHeader;
 
 typedef struct {
-    UINT64 rsdp;
-    UINT32 acpi_revision;
+
+} RUNTIME_SERVICES;
+
+typedef struct {
+    srph_xsdp rsdp;
     UINT64 efi_sys_table;
-    UINT64 efi_runtime_services;
+    RUNTIME_SERVICES efi_runtime_services;
 } FirmwareData;
 
 typedef enum {
