@@ -364,6 +364,12 @@ typedef struct {
     UINT8   Pad2;
 } EFI_TIME;
 
+typedef struct {
+    UINT32  Resolution;
+    UINT32  Accuracy;
+    BOOLEAN SetsToZero;
+} EFI_TIME_CAPABILITIES;
+
 typedef enum {
     EfiResetCold,
     EfiRestWarm,
@@ -379,7 +385,7 @@ typedef struct {
 } EFI_CAPSULE_HEADER;
 
 typedef EFI_STATUS (EFIAPI* EFI_GET_TIME)(
-    EFI_TIME*               Time
+    EFI_TIME*               Time,
     EFI_TIME_CAPABILITIES*  Capabilities
 );
 typedef EFI_STATUS (EFIAPI* EFI_SET_TIME)(
