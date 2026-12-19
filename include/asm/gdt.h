@@ -11,6 +11,11 @@
 #define GDT_IDX_TSS     5
 #define GDT_ENTRY_COUNT 7
 
+#define GDT_SELECTOR(idx, rpl) ((u16)(((idx) << 3) | (rpl)))
+#define GDT_SEL_KCODE   GDT_SELECTOR(GDT_IDX_KCODE, 0)
+#define GDT_SEL_KDATA   GDT_SELECTOR(GDT_IDX_KDATA, 0)
+#define GDT_SEL_TSS     GDT_SELECTOR(GDT_IDX_TSS, 0)
+
 struct gdt_table {
     u64 entry[GDT_ENTRY_COUNT];
 } __attribute__((aligned(16)));
@@ -30,4 +35,42 @@ struct tss64 {
     u16 iomap_base;
 } __attribute__((packed));
 
+/**
+ * Loads GDT to CPU
+ */
+static inline void load_gdt(const struct gdt_table* gdt){
+    struct gdt_ptr p = {
+        .limit = (u16)(GDT_ENTRY_COUNT * 8 - 1),
+        .base = (u64)(uintn)gdt,
+    };
+
+    __asm__ volatile(
+        "lgdt %[p]\n\t"
+        "pushq %[cs]\n\t"
+        "leaq 1f(%%rip), %%rax\n\t"
+        "pushq %%rax\n\t"
+        "lretq\n"
+        "1:\n\t"
+        "movw %[ds], %%ds\n\t"
+        "movw %[ds], %%es\n\t"
+        "movw   %[ds], %%ss\n\t"
+        "xorl   %%eax, %%eax\n\t"
+        "movw   %%ax, %%fs\n\t"
+        "movw   %%ax, %%gs\n\t"
+        :
+        : [p]  "m"(p),
+          [cs] "r"((u64)GDT_SEL_KCODE),
+          [ds] "r"((u16)GDT_SEL_KDATA)
+        : "rax", "memory"
+    );
+}
+
+static inline void load_tss(u16 selector){
+    __asm__ volatile("ltr %w0" : : "r"(selector) : "memory");
+}
+
+static inline void install_gdt(struct gdt_table* gdt, struct tss64* tss){
+    load_gdt(gdt);
+    load_tss(GDT_SEL_TSS);
+}
 #endif // _ASM_GDT_H
