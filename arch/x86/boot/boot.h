@@ -50,6 +50,28 @@ typedef enum {
     BOOT_MEM_STACK
 } BootMemoryType;
 
+typedef struct {
+    uint32_t    base;
+    uint32_t    limit;
+    uint8_t     access;
+    uint8_t     flags;
+} __attribute__((packed)) gdt_entry;
+
+typedef struct {
+    uint64_t    base;
+    uint32_t    limit;
+    uint8_t     access;
+    uint8_t     flags;
+} __attribute__((packed)) gdt_tss_entry;
+
+struct gdt {
+    gdt_entry       null_seg;
+    gdt_entry       k_code_seg;
+    gdt_entry       k_data_seg;
+    gdt_entry       u_code_seg;
+    gdt_entry       u_data_seg;
+    gdt_tss_entry   tss;
+} __attribute__((packed));
 /*
  * This struct is how the data from the memory map is stored in the kernel.
  * BootList is used to form a doubly linked list where the nodes are a block
@@ -57,12 +79,12 @@ typedef enum {
  * addresses.
  */
 typedef struct {
-    BootList link;
-    UINT32 type;
-    UINT32 _pad;
-    UINT64 base_page;
-    UINT64 page_count;
-    UINT64 attr;
+    BootList    link;
+    UINT32      type;
+    UINT32      _pad;
+    UINT64      base_page;
+    UINT64      page_count;
+    UINT64      attr;
 } BootMemoryDesc;
 
 typedef struct {
@@ -93,9 +115,9 @@ typedef struct {
 } RuntimeServiceHandle;
 
 typedef struct {
-    srph_xsdp rsdp;
-    UINT64 efi_sys_table;
-    RuntimeServiceHandle efi_runtime_services;
+    srph_xsdp               rsdp;
+    UINT64                  efi_sys_table;
+    RuntimeServiceHandle    efi_runtime_services;
 } FirmwareData;
 
 typedef enum {
@@ -174,5 +196,8 @@ EFI_STATUS detect_memory(struct boot_param_block* params);
 
 // acpi.c
 EFI_STATUS init_acpi(struct boot_param_block* params, EFI_SYSTEM_TABLE* sys_table);
+
+// gdt.c
+void encode_gdt(uint8_t* target, struct GDT source);
 
 #endif // _BOOT_H
