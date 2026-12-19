@@ -30,6 +30,11 @@
 #define GDT_ACC_UDATA (GDT_ACC_PRESENT | GDT_ACC_DPL(3) | GDT_ACC_S | GDT_ACC_RW | GDT_ACC_ACCESSED)
 #define GDT_ACC_TSS   (GDT_ACC_PRESENT | GDT_ACC_DPL(0) | GDT_ACC_TSS_AVAIL)
 
+
+#define GDT_FLAG_G  0x8
+#define GDT_FLAG_L  0x2
+#define GDT_FLAG_DB 0x4
+
 #define GDT_FLAGS_CODE64   (GDT_FLAG_G | GDT_FLAG_L)
 #define GDT_FLAGS_DATA     (GDT_FLAG_G | GDT_FLAG_DB)
 #define GDT_FLAGS_SYSTEM   0
@@ -37,14 +42,13 @@
 /*
  * Encoder macro for GDT entries
  */
-#define GDT_DESC(base, limit, access, flags)    \
-    ( ((u64)(limit) & 0xFFFFULL)                \
-    | (((u64)(base) & 0xFFFFFFULL) << 16)       \
-    | (((u64)(access) & 0xFFULL) << 40)         \
-    | ((((u64)(limit) >> 16) & 0xFULL) << 48)   \
-    | (((u64)(flags) & 0xFULL) << 52)           \
-    | ((((u64)(base) >> 24) & 0xFFULL) << 56)   \
-    )
+#define GDT_DESC(base, limit, access, flags)           \
+    ( ((u64)(limit)          & 0xFFFFULL)              \
+    | (((u64)(base)        & 0xFFFFFFULL)  << 16)      \
+    | (((u64)(access)          & 0xFFULL)  << 40)      \
+    | ((((u64)(limit) >> 16)    & 0xFULL)  << 48)      \
+    | (((u64)(flags)            & 0xFULL)  << 52)      \
+    | ((((u64)(base) >> 24)    & 0xFFULL)  << 56) )
 
 struct gdt_table {
     u64 entry[GDT_ENTRY_COUNT];
@@ -64,6 +68,13 @@ struct tss {
     u16 reserved3;
     u16 iomap_base;
 } __attribute__((packed));
+
+#define TSS_IST_NMI     1
+#define TSS_IST_DF      2
+#define TSS_IST_MC      3
+
+void init_gdt(struct gdt_table* gdt);
+void set_gdt_tss(struct gdt_table* gdt, const struct tss* tss);
 
 /*
  * Loads GDT to CPU

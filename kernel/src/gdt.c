@@ -44,6 +44,6 @@ int set_tss_ist(struct tss* tss, unsigned ist_index, u64 stack_top){
 void set_gdt_tss(struct gdt_table* gdt, const struct tss* tss){
     u64 base = (u64)(uintn)tss;
     
-    gdt->entry[GDT_IDX_TSS] = gdt_dsec(base, sizeof(tss)-1, GDT_ACC_TSS, GDT_FLAGS_SYSTEM);
+    gdt->entry[GDT_IDX_TSS] = GDT_DESC(base, sizeof(tss)-1, GDT_ACC_TSS, GDT_FLAGS_SYSTEM);
     gdt->entry[GDT_IDX_TSS+1] = base >> 32;
 }

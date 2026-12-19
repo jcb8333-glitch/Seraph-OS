@@ -175,7 +175,4 @@ EFI_STATUS detect_memory(struct boot_param_block* params);
 // acpi.c
 EFI_STATUS init_acpi(struct boot_param_block* params, EFI_SYSTEM_TABLE* sys_table);
 
-// gdt.c
-void encode_gdt(uint8_t* target, struct GDT source);
-
 #endif // _BOOT_H

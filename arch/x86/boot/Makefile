@@ -31,7 +31,6 @@ SOURCES := \
 	log.c \
 	memory.c \
 	acpi.c \
-	gdt.c \
 	$(INCLUDE)/libc/string.c
 
 # Objects
