@@ -55,7 +55,7 @@ struct gdt_ptr {
     u64 base;
 } __attribute__((packed));
 
-struct tss64 {
+struct tss {
     u32 reserved0;
     u64 rsp[3];
     u64 reserved1;
@@ -99,8 +99,11 @@ static inline void load_tss(u16 selector){
     __asm__ volatile("ltr %w0" : : "r"(selector) : "memory");
 }
 
-static inline void install_gdt(struct gdt_table* gdt, struct tss64* tss){
+static inline void install_gdt(struct gdt_table* gdt, struct tss* tss){
+    init_gdt(gdt);
+    set_gdt_tss(gdt, tss);
     load_gdt(gdt);
     load_tss(GDT_SEL_TSS);
 }
+
 #endif // _ASM_GDT_H
