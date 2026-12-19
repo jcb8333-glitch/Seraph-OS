@@ -50,28 +50,6 @@ typedef enum {
     BOOT_MEM_STACK
 } BootMemoryType;
 
-typedef struct {
-    uint32_t    base;
-    uint32_t    limit;
-    uint8_t     access;
-    uint8_t     flags;
-} __attribute__((packed)) gdt_entry;
-
-typedef struct {
-    uint64_t    base;
-    uint32_t    limit;
-    uint8_t     access;
-    uint8_t     flags;
-} __attribute__((packed)) gdt_tss_entry;
-
-struct gdt {
-    gdt_entry       null_seg;
-    gdt_entry       k_code_seg;
-    gdt_entry       k_data_seg;
-    gdt_entry       u_code_seg;
-    gdt_entry       u_data_seg;
-    gdt_tss_entry   tss;
-} __attribute__((packed));
 /*
  * This struct is how the data from the memory map is stored in the kernel.
  * BootList is used to form a doubly linked list where the nodes are a block
