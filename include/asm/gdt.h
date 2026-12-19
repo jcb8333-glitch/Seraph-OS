@@ -16,6 +16,36 @@
 #define GDT_SEL_KDATA   GDT_SELECTOR(GDT_IDX_KDATA, 0)
 #define GDT_SEL_TSS     GDT_SELECTOR(GDT_IDX_TSS, 0)
 
+#define GDT_ACC_PRESENT    0x80
+#define GDT_ACC_DPL(n)     ((n) << 5)
+#define GDT_ACC_S          0x10
+#define GDT_ACC_EXEC       0x08
+#define GDT_ACC_RW         0x02
+#define GDT_ACC_ACCESSED   0x01
+#define GDT_ACC_TSS_AVAIL  0x09
+
+#define GDT_ACC_KCODE (GDT_ACC_PRESENT | GDT_ACC_DPL(0) | GDT_ACC_S | GDT_ACC_EXEC | GDT_ACC_RW | GDT_ACC_ACCESSED)
+#define GDT_ACC_KDATA (GDT_ACC_PRESENT | GDT_ACC_DPL(0) | GDT_ACC_S | GDT_ACC_RW | GDT_ACC_ACCESSED)
+#define GDT_ACC_UCODE (GDT_ACC_PRESENT | GDT_ACC_DPL(3) | GDT_ACC_S | GDT_ACC_EXEC | GDT_ACC_RW | GDT_ACC_ACCESSED)
+#define GDT_ACC_UDATA (GDT_ACC_PRESENT | GDT_ACC_DPL(3) | GDT_ACC_S | GDT_ACC_RW | GDT_ACC_ACCESSED)
+#define GDT_ACC_TSS   (GDT_ACC_PRESENT | GDT_ACC_DPL(0) | GDT_ACC_TSS_AVAIL)
+
+#define GDT_FLAGS_CODE64   (GDT_FLAG_G | GDT_FLAG_L)
+#define GDT_FLAGS_DATA     (GDT_FLAG_G | GDT_FLAG_DB)
+#define GDT_FLAGS_SYSTEM   0
+
+/*
+ * Encoder macro for GDT entries
+ */
+#define GDT_DESC(base, limit, access, flags)    \
+    ( ((u64)(limit) & 0xFFFFULL)                \
+    | (((u64)(base) & 0xFFFFFFULL) << 16)       \
+    | (((u64)(access) & 0xFFULL) << 40)         \
+    | ((((u64)(limit) >> 16) & 0xFULL) << 48)   \
+    | (((u64)(flags) & 0xFULL) << 52)           \
+    | ((((u64)(base) >> 24) & 0xFFULL) << 56)   \
+    )
+
 struct gdt_table {
     u64 entry[GDT_ENTRY_COUNT];
 } __attribute__((aligned(16)));
@@ -35,7 +65,7 @@ struct tss64 {
     u16 iomap_base;
 } __attribute__((packed));
 
-/**
+/*
  * Loads GDT to CPU
  */
 static inline void load_gdt(const struct gdt_table* gdt){

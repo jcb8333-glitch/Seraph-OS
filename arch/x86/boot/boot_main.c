@@ -1,5 +1,5 @@
 #include "boot.h"
-#include "boot_io.h"
+#include "asm/boot_io.h"
 #include "libc/string.h"
 
 EFI_SYSTEM_TABLE* sST = NULL;

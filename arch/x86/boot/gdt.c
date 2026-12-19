@@ -1,27 +1,16 @@
-#include "boot.h"
+#include <asm/gdt.h>
 
-/**
- * null seg
- * kernel code seg
- * kernel mode seg
- * user code seg
- * user mode seg
- * task state seg
+/*
+ * Encode entries for the GDT. Macros are used to evaluate at compile time
+ * so build fails on invalid flag or macro to prevent protential errors
+ * encoding during boot.
  */
+#define KCODE_DESC GDT_DESC(0, 0xFFFFF, GDT_ACC_KCODE, GDT_FLAGS_CODE64)
+#define KDATA_DESC GDT_DESC(0, 0xFFFFF, GDT_ACC_KDATA, GDT_FLAGS_DATA)
+#define UCODE_DESC GDT_DESC(0, 0xFFFFF, GDT_ACC_UCODE, GDT_FLAGS_CODE64)
+#define UDATA_DESC GDT_DESC(0, 0xFFFFF, GDT_ACC_UDATA, GDT_FLAGS_DATA)
 
-void encode_gdt(uint8_t* target, gdt_entry source){
-    if (source.limit > 0xFFFFF) return;
-
-    target[0] = source.limit & 0xFF;
-    target[1] = (source.limit >> 8) & 0xFF;
-    target[6] = (source.limit >> 16) & 0x0F;
-
-    target[2] = source.base & 0xFF;
-    target[3] = (source.base >> 8) & 0xFF;
-    target[4] = (source.base >> 16) & 0xFF;
-    target[7] = (source.base >> 24) & 0xFF;
-
-    target[5] = source.access;
-
-    target[6] |= (source.flags << 4);
-}
+_Static_assert(KCODE_DESC == 0x00AF9B000000FFFFULL, "kernel code descriptor");
+_Static_assert(KDATA_DESC == 0x00CF93000000FFFFULL, "kernel data descriptor");
+_Static_assert(UCODE_DESC == 0x00AFFB000000FFFFULL, "user code descriptor");
+_Static_assert(UDATA_DESC == 0x00CFF3000000FFFFULL, "user data descriptor");
