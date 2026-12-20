@@ -45,27 +45,17 @@ static EFI_STATUS exit_boot(EFI_HANDLE handle){
     EFI_STATUS status;
     UINTN map_key = 0;
 
-    status = detect_memory(&boot_params, &map_key);
-    boot_log("Detecting memory . . . ", status);
-    if (EFI_ERROR(status)) return status;
+    for (int i = 0; i < MAX_EXIT_ATTEMPTS; i++){
+        status = detect_memory(&boot_params, &map_key);
+        boot_log("Detecting memory . . . ", status);
+        if (EFI_ERROR(status)) return status;
 
-    status = sBS->ExitBootServices(handle, map_key);
-    if (!EFI_ERROR(status)){
-        boot_console_write("Booting");
-        return status;
-    }
-    // TODO: Once boot services are implemented test this properly
-    if (status == EFI_INVALID_PARAMETER){
-        boot_console_write("Boot failed retrying...");
-        for (int i = 0; i < MAX_EXIT_ATTEMPTS; i++){
-            status = sBS->ExitBootServices(handle, map_key);
-            if (!EFI_ERROR(status)){
-                boot_console_write("Booting");
-                return status;
-            } else {
-                boot_console_write("Boot failed retrying...");
-            }
+        status = sBS->ExitBootServices(handle, map_key);
+        if (!EFI_ERROR(status) && status != EFI_INVALID_PARAMETER){
+            boot_console_write("Booting");
+            return status;
         }
+        boot_console_write("Boot failed retrying");
     }
 
     if (status != EFI_INVALID_PARAMETER) return status;
