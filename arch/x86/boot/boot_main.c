@@ -45,7 +45,6 @@ static EFI_STATUS exit_boot(EFI_HANDLE handle){
     EFI_STATUS status;
 
     status = detect_memory(&boot_params);
-    boot_log("Detecting memory . . . ", status);
     if (EFI_ERROR(status)) return status;
 
     for(int n = 0; n < 2; n++){
@@ -77,15 +76,13 @@ void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
 
         status = init_acpi(&boot_params, sys_table);
         boot_log("Preparing ACPI",status);
-        
-        halt_boot();
 
     } else {
         halt_boot();
     }
 
     /* Exit boot services */
-    status = exit_boot(handle);
+    if(EFI_ERROR(exit_boot(handle))) halt_boot();
 }
 
 // TODO: Implement ACPI, RSDP, kernel address randomization
