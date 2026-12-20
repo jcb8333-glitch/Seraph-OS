@@ -39,6 +39,8 @@ static void init_boot_params(EFI_HANDLE image, EFI_SYSTEM_TABLE* gST){
  * Exit boot services and pass control to the kernel.
  * First allocate scratch buffer and get required values for memory map call.
  */
+#define MAX_EXIT_ATTEMPTS 3
+
 static EFI_STATUS exit_boot(EFI_HANDLE handle){
     EFI_STATUS status;
     UINTN map_key = 0;
@@ -48,7 +50,24 @@ static EFI_STATUS exit_boot(EFI_HANDLE handle){
     if (EFI_ERROR(status)) return status;
 
     status = sBS->ExitBootServices(handle, map_key);
-    if (!EFI_ERROR(status)) return status;
+    if (!EFI_ERROR(status)){
+        boot_console_write("Booting");
+        return status;
+    }
+    // TODO: Once boot services are implemented test this properly
+    if (status == EFI_INVALID_PARAMETER){
+        boot_console_write("Boot failed retrying...");
+        for (int i = 0; i < MAX_EXIT_ATTEMPTS; i++){
+            status = sBS->ExitBootServices(handle, map_key);
+            if (!EFI_ERROR(status)){
+                boot_console_write("Booting");
+                return status;
+            } else {
+                boot_console_write("Boot failed retrying...");
+            }
+        }
+    }
+
     if (status != EFI_INVALID_PARAMETER) return status;
     return EFI_ABORTED;
 }
@@ -80,7 +99,5 @@ void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
     }
 
     /* Exit boot services */
-    if(EFI_ERROR(exit_boot(handle))) halt_boot();
+    if(EFI_ERROR(exit_boot(handle))) return;
 }
-
-// TODO: Implement ACPI, RSDP, kernel address randomization
