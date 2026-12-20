@@ -32,16 +32,16 @@ static UINT32 convert_type(UINT32 efi_type){
  * twice to first get the space needed to store the raw map
  * and second is to get the actual descriptor array.
  */
-EFI_STATUS detect_memory(struct boot_param_block* params){
+EFI_STATUS detect_memory(struct boot_param_block* params, UINTN* map_key){
     if (params == NULL) return EFI_INVALID_PARAMETER;
 
     EFI_STATUS status;
-    UINTN map_size = 0, desc_size = 0, map_key = 0;
+    UINTN map_size = 0, desc_size = 0;
     UINT32 desc_ver = 0;
     EFI_MEMORY_DESCRIPTOR* raw_map = NULL;
     BootMemoryDesc* out = NULL;
 
-    status = sBS->GetMemoryMap(&map_size, NULL, &map_key, &desc_size, &desc_ver);
+    status = sBS->GetMemoryMap(&map_size, NULL, map_key, &desc_size, &desc_ver);
     if (status != EFI_BUFFER_TOO_SMALL) return EFI_LOAD_ERROR;
     if (desc_size < sizeof(EFI_MEMORY_DESCRIPTOR)) return EFI_UNSUPPORTED;
 
@@ -62,7 +62,7 @@ EFI_STATUS detect_memory(struct boot_param_block* params){
     if (EFI_ERROR(status)) return status;
 
     map_size = raw_cap;
-    status = sBS->GetMemoryMap(&map_size, raw_map, &map_key, &desc_size, &desc_ver);
+    status = sBS->GetMemoryMap(&map_size, raw_map, map_key, &desc_size, &desc_ver);
     if (EFI_ERROR(status)) return status;
 
     UINTN count = map_size / desc_size;

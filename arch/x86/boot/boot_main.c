@@ -39,33 +39,12 @@ static void init_boot_params(EFI_HANDLE image, EFI_SYSTEM_TABLE* gST){
  * Exit boot services and pass control to the kernel.
  * First allocate scratch buffer and get required values for memory map call.
  */
-#define EXIT_MAP_SLACK 16
-
 static EFI_STATUS exit_boot(EFI_HANDLE handle){
     EFI_STATUS status;
-    UINTN map_size = 0, map_key = 0, desc_size = 0;
-    UINTN scratch_cap;
-    UINT32 desc_ver = 0;
-    EFI_MEMORY_DESCRIPTOR* scratch = NULL;
+    UINTN map_key = 0;
 
-    status = sBS->GetMemoryMap(&map_size, NULL, &map_key, &desc_size, &desc_ver);
-    if (status != EFI_BUFFER_TOO_SMALL) return EFI_ERROR(status) ? status : EFI_LOAD_ERROR;
-    if (desc_size == 0) return EFI_UNSUPPORTED;
-
-    scratch_cap = map_size + desc_size * EXIT_MAP_SLACK;
-    status = sBS->AllocatePool(EfiLoaderData, scratch_cap, (VOID**)&scratch);
-    if(EFI_ERROR(status)) return status;
-
-    status = detect_memory(&boot_params);
+    status = detect_memory(&boot_params, &map_key);
     boot_log("Detecting memory . . . ", status);
-    if (EFI_ERROR(status)) {
-        sBS->FreePool(scratch);
-        return status;
-    }
-
-    map_size = scratch_cap;
-    status = sBS->GetMemoryMap(&map_size, scratch, &map_key, &desc_size, &desc_ver);
-    if (status == EFI_BUFFER_TOO_SMALL) sBS->FreePool(scratch);
     if (EFI_ERROR(status)) return status;
 
     status = sBS->ExitBootServices(handle, map_key);
