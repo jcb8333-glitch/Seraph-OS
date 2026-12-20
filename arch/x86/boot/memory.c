@@ -7,7 +7,6 @@
 
 #define PAGE_SIZE      4096ULL
 #define MMAP_SLACK     8
-UINTN EfiMapKey = 0;
 
 static UINT32 convert_type(UINT32 efi_type){
     switch (efi_type){

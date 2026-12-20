@@ -37,22 +37,41 @@ static void init_boot_params(EFI_HANDLE image, EFI_SYSTEM_TABLE* gST){
 
 /**
  * Exit boot services and pass control to the kernel.
- * Memory detection is done right before exiting boot to build the
- * memory list and limit number of GetMemoryMap calls and list building
- * operations.
+ * First allocate scratch buffer and get required values for memory map call.
  */
+#define EXIT_MAP_SLACK 16
+
 static EFI_STATUS exit_boot(EFI_HANDLE handle){
     EFI_STATUS status;
+    UINTN map_size = 0, map_key = 0, desc_size = 0;
+    UINTN scratch_cap;
+    UINT32 desc_ver = 0;
+    EFI_MEMORY_DESCRIPTOR* scratch = NULL;
+
+    status = sBS->GetMemoryMap(&map_size, NULL, &map_key, &desc_size, &desc_ver);
+    if (status != EFI_BUFFER_TOO_SMALL) return EFI_ERROR(status) ? status : EFI_LOAD_ERROR;
+    if (desc_size == 0) return EFI_UNSUPPORTED;
+
+    scratch_cap = map_size + desc_size * EXIT_MAP_SLACK;
+    status = sBS->AllocatePool(EfiLoaderData, scratch_cap, (VOID**)&scratch);
+    if(EFI_ERROR(status)) return status;
 
     status = detect_memory(&boot_params);
+    boot_log("Detecting memory . . . ", status);
+    if (EFI_ERROR(status)) {
+        sBS->FreePool(scratch);
+        return status;
+    }
+
+    map_size = scratch_cap;
+    status = sBS->GetMemoryMap(&map_size, scratch, &map_key, &desc_size, &desc_ver);
+    if (status == EFI_BUFFER_TOO_SMALL) sBS->FreePool(scratch);
     if (EFI_ERROR(status)) return status;
 
-    for(int n = 0; n < 2; n++){
-        status = sBS->ExitBootServices(handle, EfiMapKey);
-        if (!EFI_ERROR(status)) return EFI_SUCCESS;
-        if (status != EFI_INVALID_PARAMETER) return status;
-    }
-    return status;
+    status = sBS->ExitBootServices(handle, map_key);
+    if (!EFI_ERROR(status)) return status;
+    if (status != EFI_INVALID_PARAMETER) return status;
+    return EFI_ABORTED;
 }
 
 void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
@@ -75,7 +94,7 @@ void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
         boot_console_write("Boot logging started");
 
         status = init_acpi(&boot_params, sys_table);
-        boot_log("Preparing ACPI",status);
+        boot_log("Preparing ACPI . . . ",status);
 
     } else {
         halt_boot();

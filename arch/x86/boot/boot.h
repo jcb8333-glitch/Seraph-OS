@@ -169,7 +169,6 @@ void boot_log(const char* str, EFI_STATUS status);
 void boot_console_write(const char* msg);
 
 // memory.c
-extern UINTN EfiMapKey;
 EFI_STATUS detect_memory(struct boot_param_block* params);
 
 // acpi.c
