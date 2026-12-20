@@ -39,7 +39,7 @@ static void init_boot_params(EFI_HANDLE image, EFI_SYSTEM_TABLE* gST){
  * Exit boot services and pass control to the kernel.
  * First allocate scratch buffer and get required values for memory map call.
  */
-#define MAX_EXIT_ATTEMPTS 3
+#define MAX_EXIT_ATTEMPTS 4
 
 static EFI_STATUS exit_boot(EFI_HANDLE handle){
     EFI_STATUS status;
