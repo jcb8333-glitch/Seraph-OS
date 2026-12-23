@@ -26,6 +26,18 @@ static UINT32 convert_type(UINT32 efi_type){
     }
 }
 
+static void list_init(BootList* head){
+    head->next = head->prev = (UINT64)(uintptr_t)head;
+}
+
+static void list_append(BootList* head, BootList* node){
+    BootList* tail = (BootList*)(uintptr_t)head->prev;
+    node->next = (UINT64)(uintptr_t)head;
+    node->prev = (UINT64)(uintptr_t)tail;
+    tail->next = (UINT64)(uintptr_t)node;
+    head->prev = (UINT64)(uintptr_t)node;
+}
+
 /**
  * Gets a raw memory map and builds a linked list holding 
  * memory descriptors as data. GetMemoryMap() is called 

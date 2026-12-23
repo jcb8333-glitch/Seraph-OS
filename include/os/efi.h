@@ -325,31 +325,7 @@ typedef struct {
     VOID*       vendorTable;
 } EFI_CONFIG_TABLE;
 
-typedef struct {
-    EFI_TABLE_HEADER    header;
-    CHAR16*             firmwareVendor;
-    UINT32              firmwareRevision;
-    EFI_HANDLE          consoleInHandle;
-    VOID*               conIn;
-    EFI_HANDLE          consoleOutHandle;
-    EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL* conOut;
-    EFI_HANDLE          stdErrHandle;
-    EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL* stdErr;
-    VOID*               runtimeServices;
-    EFI_BOOT_SERVICES*  bootServices;
-    UINTN               numTableEntries;
-    EFI_CONFIG_TABLE*   configTable;
-} EFI_SYSTEM_TABLE;
-
-/* RSDP and ACPI */
-static const EFI_GUID acpi_20_guid = {
-    0x8868e871, 0xe4f1, 0x11d3, {0xbc, 0x22, 0x00, 0x80, 0xc7, 0x3c, 0x88, 0x81}
-};
-static const EFI_GUID acpi_10_guid = {
-    0xeb9d2d30, 0x2d88, 0x11d3, {0x9a, 0x16, 0x00, 0x90, 0x27, 0x3f, 0xc1, 0x4d}
-};
-
-/* Runtime Services */
+/* Runtime Services*/
 typedef struct {
     UINT16  Year;
     UINT8   Month;
@@ -455,6 +431,48 @@ typedef EFI_STATUS (EFIAPI* EFI_QUERY_CAPSULE_CAPABILITIES)(
     UINT64*                 MaximumCapsuleSize,
     EFI_RESET_TYPE*         ResetType 
 );
+
+typedef struct {
+    EFI_TABLE_HEADER                Hdr;
+    EFI_GET_TIME                    GetTime;
+    EFI_SET_TIME                    SetTime;
+    EFI_GET_WAKEUP_TIME             GetWakeupTime;
+    EFI_SET_WAKEUP_TIME             SetWakeupTime;
+    EFI_SET_VIRTUAL_ADDRESS_MAP     SetVirtualAddressMap;
+    EFI_CONVERT_POINTER             ConvertPointer;
+    EFI_GET_VARIABLE                GetVariable;
+    EFI_GET_NEXT_VARIABLE_NAME      GetNextVariableName;
+    EFI_SET_VARIABLE                SetVariable;
+    EFI_GET_NEXT_HIGH_MONO_COUNT    GetNextHighMonoCount;
+    EFI_RESET_SYSTEM                ResetSystem;
+    EFI_UPDATE_CAPSULE              UpdateCapsule;
+    EFI_QUERY_CAPSULE_CAPABILITIES  QueryCapsuleCapabilities;
+    EFI_QUERY_VARIABLE_INFO         QueryVariableInfo;
+} EFI_RUNTIME_SERVICES;
+
+typedef struct {
+    EFI_TABLE_HEADER    header;
+    CHAR16*             firmwareVendor;
+    UINT32              firmwareRevision;
+    EFI_HANDLE          consoleInHandle;
+    VOID*               conIn;
+    EFI_HANDLE          consoleOutHandle;
+    EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL* conOut;
+    EFI_HANDLE          stdErrHandle;
+    EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL* stdErr;
+    EFI_RUNTIME_SERVICES* runtimeServices;
+    EFI_BOOT_SERVICES*  bootServices;
+    UINTN               numTableEntries;
+    EFI_CONFIG_TABLE*   configTable;
+} EFI_SYSTEM_TABLE;
+
+/* RSDP and ACPI */
+static const EFI_GUID acpi_20_guid = {
+    0x8868e871, 0xe4f1, 0x11d3, {0xbc, 0x22, 0x00, 0x80, 0xc7, 0x3c, 0x88, 0x81}
+};
+static const EFI_GUID acpi_10_guid = {
+    0xeb9d2d30, 0x2d88, 0x11d3, {0x9a, 0x16, 0x00, 0x90, 0x27, 0x3f, 0xc1, 0x4d}
+};
 
 /* Entry point signature */
 typedef EFI_STATUS (EFIAPI* EFI_IMAGE_ENTRY_POINT)(

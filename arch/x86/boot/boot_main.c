@@ -30,7 +30,14 @@ static void init_boot_params(EFI_HANDLE image, EFI_SYSTEM_TABLE* gST){
         (UINT64)(uintptr_t)&boot_params.memory_list;
     boot_params.module_list.next = boot_params.module_list.prev =
         (UINT64)(uintptr_t)&boot_params.module_list;
+
     boot_params.firmwInfo.efi_sys_table = (UINT64)(uintptr_t) gST;
+
+    if (gST->runtimeServices != NULL){
+        memcpy(&boot_params.firmwInfo.efi_runtime_services,
+            gST->runtimeServices,
+            sizeof(RuntimeServiceHandle));
+    }
 
     (void)image;
 }
