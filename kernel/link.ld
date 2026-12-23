@@ -6,7 +6,7 @@ SECTIONS
 {
     . = KERNEL_VMA;
     . = KERNEL_VMA + 1M;
-    _kernel
+    _kernel;
 
     .text : AT(ADDR(.text) - KERNEL_VMA)
     .text ALIGN(4K) :
@@ -48,7 +48,7 @@ SECTIONS
     }
 
     _end = .;
-    . = ALIGN(4K)
+    . = ALIGN(4K);
     _kernel_end = .;
 
     /DISCARD/ :
