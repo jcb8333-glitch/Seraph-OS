@@ -43,6 +43,8 @@ static void list_append(BootList* head, BootList* node){
  * memory descriptors as data. GetMemoryMap() is called 
  * twice to first get the space needed to store the raw map
  * and second is to get the actual descriptor array.
+ * 
+ * Linked list is used so addresses can be tracked across non-contiguous memory.
  */
 EFI_STATUS detect_memory(struct boot_param_block* params, UINTN* map_key){
     if (params == NULL) return EFI_INVALID_PARAMETER;

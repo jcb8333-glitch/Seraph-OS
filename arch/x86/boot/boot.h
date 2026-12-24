@@ -130,7 +130,7 @@ struct boot_param_block {
     BootList module_list;
     UINT64 setup_data;
     UINT64 kernel_phys_addr;
-    UINT64 kernel_vert_addr;
+    UINT64 kernel_virt_addr;
 
     UINT64 kernel_entry;
     UINT64 kernel_size;
