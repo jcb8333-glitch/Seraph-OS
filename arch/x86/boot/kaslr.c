@@ -10,6 +10,8 @@
  */
 
 #define KASLR_ALIGN 0x200000ULL
+#define PAGE_SIZE 4096ULL
+#define PAGE_RND_UP(x, a)  (((x) + (a) - 1) & ~((a) - 1))
 
 struct mem_vector {
     u64 start;
@@ -71,11 +73,24 @@ static u64 find_target_addr(const struct boot_param_block* boot_params, u64 size
     for (const BootMemoryDesc* d = first)
 }
 
-static u64 locate_addr(struct boot_param_block* boot_params, 
+static u64 locate_addr(struct boot_param_block* boot_params,
+            u64 size, 
             u64 target, 
             u64* addr, 
             void* image, 
             u64 image_size)
 {
     EFI_PHYSICAL_ADDRESS phys = target;
+    EFI_STATUS status = sBS->AllocatePages(allocateAddress, 
+        SrphKernelMemory, 
+        PAGE_RND_UP(size, PAGE_SIZE) / PAGE_SIZE, 
+        &phys);
+        if (EFI_ERROR(status)) return status;
+
+    memset((VOID*)(uintptr_t)phys, 0, size);
+    memcpy((VOID*)(uintptr_t)phys, image, image_size);
+    boot_params->kernel_phys_addr = phys;
+    boot_params->kernel_size = size;
+    *addr = phys;
+    return EFI_SUCCESS;
 }

@@ -196,7 +196,8 @@ typedef enum {
     EfiPalCode,
     EfiPersistentMemory,
     EfiUnacceptedMemoryType,
-    EfiMaxMemory
+    EfiMaxMemory,
+    SrphKernelMemory
 } EFI_MEMORY_TYPE;
 
 typedef enum {
