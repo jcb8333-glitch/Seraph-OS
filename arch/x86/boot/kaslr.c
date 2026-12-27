@@ -9,9 +9,12 @@
  * 
  */
 
-#define KASLR_ALIGN 0x200000ULL
-#define PAGE_SIZE 4096ULL
+#define KASLR_ALIGN     0x200000ULL
+#define KASLR_PHYS_MIN  0x1000000ULL
+#define KASLR_PHYS_MAX  0x100000000ULL
+#define PAGE_SIZE       4096ULL
 #define PAGE_RND_UP(x, a)  (((x) + (a) - 1) & ~((a) - 1))
+#define MAX_TRIES 128
 
 struct mem_vector {
     u64 start;
@@ -20,8 +23,27 @@ struct mem_vector {
 
 #define MEM_AVOID_MAX
 static struct mem_vector mem_avoid[MEM_AVOID_MAX];
+static u32 avoid_count;
+
+static bool add_avoid(u64 start, u64 size){
+    if (size == 0) return true;
+    if (avoid_count){
+        struct mem_vector* last = &mem_avoid[avoid_count - 1];
+        if (last->start + last->size == start){
+            last->size += size;
+            return true;
+        }
+    }
+    if (avoid_count == MEM_AVOID_MAX) return false;
+
+    mem_avoid[avoid_count].start = start;
+    mem_avoid[avoid_count].size = size;
+    avoid_count++;
+    return true;
+}
 
 static void init_mem_avoid(const void* in, u64 in_size, const struct boot_param_block* out){
+    avoid_count = 0;
 
 }
 
@@ -68,9 +90,63 @@ static u32 get_boot_seed(){
     if (rdrand32(&seed)) return seed;
 }
 
-static u64 find_target_addr(const struct boot_param_block* boot_params, u64 size, u32 seed){
+static const BootMemoryDesc* first_desc(const struct boot_param_block* p){
+    return (const BootMemoryDesc*)(uintptr_t)p->memory_list.next;
+}
 
-    for (const BootMemoryDesc* d = first)
+static const BootMemoryDesc* next_desc(const BootMemoryDesc* d){
+    return (const BootMemoryDesc*)(uintptr_t)d->link.next;
+}
+
+static bool is_end(const struct boot_param_block* p, const BootMemoryDesc* d){
+    return (u64)(uintptr_t)d == (u64)(uintptr_t)&p->memory_list;
+}
+
+static u64 segment_slots(const BootMemoryDesc* d, u64 size, u64* first){
+    if (d->type != BOOT_MEM_FREE) return 0;
+    u64 start = d->base_page * PAGE_SIZE;
+    u64 end = start + size * PAGE_SIZE;
+    if (start < KASLR_PHYS_MIN) start = KASLR_PHYS_MIN;
+    if (end > KASLR_PHYS_MAX) end = KASLR_PHYS_MAX;
+
+    start = PAGE_RND_UP(start, KASLR_ALIGN);
+    if (start >= end || end - start < size) return 0;
+
+    *first = start;
+    return (end - start - size) / KASLR_ALIGN + 1;
+}
+
+// Replace with more specialized method rather
+static u64 find_random_phys_addr(u64* state){
+    u64 z = (*state += 0x9E3779B97F4A7C15ULL);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+    return z ^ (z >> 31);
+}
+
+
+static u64 find_target_addr(const struct boot_param_block* boot_params, u64 size, u32 seed){
+    u64 total = 0, first, state = seed;
+
+
+    for (const BootMemoryDesc* d = first_desc(boot_params); !is_end(boot_params, d); d=next_desc(d)){
+        total += segment_slots(d, size, first);
+    }
+    if (total == 0) return 0;
+
+    for (int i = 0; i < MAX_TRIES; i++){
+        u64 pick = find_random_phys_addr(&state) % total;
+        for (const BootMemoryDesc* d = first_desc(boot_params); d != is_end(boot_params, d); d=next_desc(d)){
+            u64 slots = segment_slots(d, size, &first);
+            if (pick < slots){
+                u64 addr = first + pick * KASLR_ALIGN;
+                if (mem_is_clear(&addr, size)) return addr;
+                break;
+            }
+        }
+        pick -= slots;
+    }
+    return 0;
 }
 
 static u64 locate_addr(struct boot_param_block* boot_params,
@@ -94,3 +170,19 @@ static u64 locate_addr(struct boot_param_block* boot_params,
     *addr = phys;
     return EFI_SUCCESS;
 }
+
+EFI_STATUS kaslr_load(struct boot_param_block* params, const void* image, u64 image_size, u64 mem_size){
+    if (!params || !image || image_size > mem_size || mem_size > KASLR_PHYS_MAX) return EFI_INVALID_PARAMETER;
+
+    EFI_STATUS status;
+    u64 num_pages = PAGE_RND_UP(mem_size, KASLR_ALIGN);
+    u32 seed = get_boot_seed();
+
+    status = init_mem_avoid(image, image_size, params);
+
+    u64 target = find_target_addr(params, num_pages, seed);
+    if (target == 0) return EFI_OUT_OF_RESOURCES;
+
+    u64 addr = 0;
+    return locate_addr(params, num_pages, target, &addr, image, image_size);
+}   
