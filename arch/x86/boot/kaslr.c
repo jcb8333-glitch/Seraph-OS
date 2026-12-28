@@ -1,7 +1,7 @@
 #include "boot.h"
 #include <libc/int.h>
+#include <libc/string.h>
 #include <stdbool.h>
-#include <cpuid.h>
 
 /**
  * Segments of memory are represented by mem_vector with start being the first
@@ -19,27 +19,36 @@
 struct mem_vector {
     u64 start;
     u64 size;
-}
+};
+
+struct slot_area {
+    u64 addr;
+    u64 num;
+};
+
+#define MAX_SLOT_AREA 100
+static struct slot_area slot_areas[MAX_SLOT_AREA];
+u64 slot_count;
+u64 slot_max;
 
 #define MEM_AVOID_MAX
 static struct mem_vector mem_avoid[MEM_AVOID_MAX];
 static u32 avoid_count;
 
-static bool add_avoid(u64 start, u64 size){
-    if (size == 0) return true;
-    if (avoid_count){
-        struct mem_vector* last = &mem_avoid[avoid_count - 1];
-        if (last->start + last->size == start){
-            last->size += size;
-            return true;
+static bool find_first_overlap(u64 start, u64 end, struct mem_vector* hit){
+    bool found = false;
+
+    for (u32 i = 0; i < avoid_count; i++){
+        const struct mem_vector* v = &mem_avoid[i];
+        if (v->size == 0 || v->start >= end || v->start + v->size <= start){
+            continue;
+        }
+        if (!found || v->start < hit->start){
+            *hit = *v;
+            found = true;
         }
     }
-    if (avoid_count == MEM_AVOID_MAX) return false;
-
-    mem_avoid[avoid_count].start = start;
-    mem_avoid[avoid_count].size = size;
-    avoid_count++;
-    return true;
+    return found;
 }
 
 static void init_mem_avoid(const void* in, u64 in_size, const struct boot_param_block* out){
@@ -47,19 +56,9 @@ static void init_mem_avoid(const void* in, u64 in_size, const struct boot_param_
 
 }
 
-static bool mem_is_clear(u64* addr, u64 size){
-    for (u32 i = 0; i < mem_avoid_count; i++){
-        if (*addr < mem_avoid[i].start + mem_avoid[i].size && mem_avoid[i].start < *addr + size){
-            return false
-        }
-    }
-    return true
-}
-
 struct efi_rng_protocol;
 typedef EFI_STATUS (EFIAPI* efi_get_rng)(
-    struct efi_rng_protocol* self, EFI_GUID* algorithm,
-    UINTN length, u8* out);
+    struct efi_rng_protocol* self, EFI_GUID* algorithm, UINTN length, u8* out);
 
 struct efi_rng_protocol {
     void*       GetInfo;
@@ -79,15 +78,28 @@ static bool rdrand32(u32* out){
     return false;
 }
 
-static u32 get_boot_seed(){
+static u64 rdtsc(void){
+    u32 lo, hi;
+    __asm__ volatile("rdtsc" : "=a"(lo), "=d"(hi));
+    return ((u64)hi << 32) | lo;
+}
+
+static u32 get_boot_entropy(){
     EFI_GUID rng_guid = {0x3152bca5, 0xeade, 0x433d, {0x86, 0x2e, 0xc0, 0x1c, 0xdc, 0x29, 0x1f, 0x44}};
     struct efi_rng_protocol* rng = NULL;
-    u32 seed = 0;
+    u64 entropy = 0, raw = 0;
+    bool strong = false;
+    u32 hw;
 
     if (!EFI_ERROR(sBS->LocateProtocol(&rng_guid, NULL, (void**)&rng)) &&
-        !EFI_ERROR(rng->GetRNG(rng, NULL, sizeof(seed), (u8*)&seed))) return seed;
-    
-    if (rdrand32(&seed)) return seed;
+        !EFI_ERROR(rng->GetRNG(rng, NULL, sizeof(raw), (u8*)&raw))){
+            entropy ^= raw;
+            strong = true;
+        }
+    if (rdrand32(&hw)){ entropy ^= (u64)raw; strong = true; }
+    if (rdrand32(&hw)){ entropy ^= (u64)raw << 32; strong = true; }
+
+    return entropy ^ rdtsc();
 }
 
 static const BootMemoryDesc* first_desc(const struct boot_param_block* p){
@@ -100,6 +112,20 @@ static const BootMemoryDesc* next_desc(const BootMemoryDesc* d){
 
 static bool is_end(const struct boot_param_block* p, const BootMemoryDesc* d){
     return (u64)(uintptr_t)d == (u64)(uintptr_t)&p->memory_list;
+}
+
+static u64 rotate_xor(u64 hash, u64 n){
+    return ((hash >> 7) | (hash << 57)) ^ n;
+}
+
+static u64 mix_entropy(const struct boot_param_block* params, u64 entropy){
+    for (const BootMemoryDesc* d = first_desc(params); !is_end(params, d); d = next_desc(d)){
+        entropy = rotate_xor(entropy, d->base_page);
+        entropy = rotate_xor(entropy, d->page_count);
+    }
+
+    unsigned __int128 prod = (unsigned __int128)entropy * 0x5d6008cbf3848dd3ULL;
+    return (u64)prod + (u64)(prod >> 64);
 }
 
 static u64 segment_slots(const BootMemoryDesc* d, u64 size, u64* first){
@@ -116,37 +142,57 @@ static u64 segment_slots(const BootMemoryDesc* d, u64 size, u64* first){
     return (end - start - size) / KASLR_ALIGN + 1;
 }
 
-// Replace with more specialized method rather
-static u64 find_random_phys_addr(u64* state){
-    u64 z = (*state += 0x9E3779B97F4A7C15ULL);
-    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
-    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
-    return z ^ (z >> 31);
+static void store_slot_area(u64 start, u64 end, u64 size){
+    if (start >= end || end - start < size) return;
+    if (slot_count == MAX_SLOT_AREA) return;
+ 
+    u64 num = (end - start - size) / KASLR_ALIGN + 1;
+    slot_areas[slot_count].addr = start;
+    slot_areas[slot_count].num  = num;
+    slot_count++;
+    slot_max += num;
 }
 
+static void process_mem_regions(u64 start, u64 end, u64 size){
+    if (start < KASLR_PHYS_MIN) start = KASLR_PHYS_MIN;
+    if (end > KASLR_PHYS_MAX) end = KASLR_PHYS_MAX;
+    start = PAGE_RND_UP(start, KASLR_ALIGN);
 
-static u64 find_target_addr(const struct boot_param_block* boot_params, u64 size, u32 seed){
-    u64 total = 0, first, state = seed;
-
-
-    for (const BootMemoryDesc* d = first_desc(boot_params); !is_end(boot_params, d); d=next_desc(d)){
-        total += segment_slots(d, size, first);
-    }
-    if (total == 0) return 0;
-
-    for (int i = 0; i < MAX_TRIES; i++){
-        u64 pick = find_random_phys_addr(&state) % total;
-        for (const BootMemoryDesc* d = first_desc(boot_params); d != is_end(boot_params, d); d=next_desc(d)){
-            u64 slots = segment_slots(d, size, &first);
-            if (pick < slots){
-                u64 addr = first + pick * KASLR_ALIGN;
-                if (mem_is_clear(&addr, size)) return addr;
-                break;
-            }
+    while (start < end){
+        struct mem_vector hit;
+        if (!find_first_overlap(start, end, &hit)){
+            store_slot_area(start, end, size);
+            return;
         }
-        pick -= slots;
+        if (hit.start > start){
+            store_slot_area(start, hit.start, size);
+        }
+        start = PAGE_RND_UP(hit.start + hit.size, KASLR_ALIGN);
+    }
+}
+
+static u64 fetch_slots_from_random(u64 rand){
+    if (slot_max == 0) return 0;
+
+    u64 slot = rand % slot_max;
+    for (u32 i = 0; i < slot_count; i++){
+        if (slot < slot_areas[i].num)
+            return slot_areas[i].addr + slot * KASLR_ALIGN;
+        slot -= slot_areas[i].num;
     }
     return 0;
+}
+
+static u64 find_random_phys_addr(const struct boot_param_block* params, u64 size, u64 entropy){
+    slot_count = 0;
+    slot_max = 0;
+
+    for (const BootMemoryDesc* d = first_desc(params); !is_end(params, d); d = next_desc(d)){
+        if (d->type != BOOT_MEM_FREE) continue;
+        u64 start = d->base_page * PAGE_SIZE;
+        process_mem_regions(start, start + d->page_count * PAGE_SIZE, size);
+    }
+    return fetch_slots_from_random(mix_entropy(params, entropy));
 }
 
 static u64 locate_addr(struct boot_param_block* boot_params,
@@ -161,7 +207,7 @@ static u64 locate_addr(struct boot_param_block* boot_params,
         SrphKernelMemory, 
         PAGE_RND_UP(size, PAGE_SIZE) / PAGE_SIZE, 
         &phys);
-        if (EFI_ERROR(status)) return status;
+    if (EFI_ERROR(status)) return status;
 
     memset((VOID*)(uintptr_t)phys, 0, size);
     memcpy((VOID*)(uintptr_t)phys, image, image_size);
@@ -172,15 +218,13 @@ static u64 locate_addr(struct boot_param_block* boot_params,
 }
 
 EFI_STATUS kaslr_load(struct boot_param_block* params, const void* image, u64 image_size, u64 mem_size){
-    if (!params || !image || image_size > mem_size || mem_size > KASLR_PHYS_MAX) return EFI_INVALID_PARAMETER;
+    if (!params || !image || image_size > mem_size || mem_size > KASLR_PHYS_MAX) 
+        return EFI_INVALID_PARAMETER;
 
-    EFI_STATUS status;
     u64 num_pages = PAGE_RND_UP(mem_size, KASLR_ALIGN);
-    u32 seed = get_boot_seed();
+    u64 entropy = get_boot_entropy();
 
-    status = init_mem_avoid(image, image_size, params);
-
-    u64 target = find_target_addr(params, num_pages, seed);
+    u64 target = find_random_phys_addr(params, num_pages, entropy);
     if (target == 0) return EFI_OUT_OF_RESOURCES;
 
     u64 addr = 0;

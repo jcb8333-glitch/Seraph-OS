@@ -10,19 +10,20 @@
 
 static UINT32 convert_type(UINT32 efi_type){
     switch (efi_type){
-    case EfiLoaderCode:
-    case EfiLoaderData:              return BOOT_MEM_LOADER_DATA;
-    case EfiBootServicesCode:
-    case EfiBootServicesData:
-    case EfiConventionalMemory:      return BOOT_MEM_FREE;
-    case EfiRuntimeServicesCode:
-    case EfiRuntimeServicesData:     return BOOT_MEM_FIRMWARE_RUNTIME;
-    case EfiACPIReclaimMemory:       return BOOT_MEM_ACPI_RECLAIM;
-    case EfiACPIMemoryNVS:           return BOOT_MEM_ACPI_NVS;
-    case EfiMemoryMappedIO:
-    case EfiMemoryMappedIOPortSpace: return BOOT_MEM_MMIO;
-    case EfiUnusableMemory:          return BOOT_MEM_BAD;
-    default:                         return BOOT_MEM_RESERVED;
+        case SrphKernelMemory:           return  BOOT_MEM_KERNEL;
+        case EfiLoaderCode:
+        case EfiLoaderData:              return BOOT_MEM_LOADER_DATA;
+        case EfiBootServicesCode:
+        case EfiBootServicesData:
+        case EfiConventionalMemory:      return BOOT_MEM_FREE;
+        case EfiRuntimeServicesCode:
+        case EfiRuntimeServicesData:     return BOOT_MEM_FIRMWARE_RUNTIME;
+        case EfiACPIReclaimMemory:       return BOOT_MEM_ACPI_RECLAIM;
+        case EfiACPIMemoryNVS:           return BOOT_MEM_ACPI_NVS;
+        case EfiMemoryMappedIO:
+        case EfiMemoryMappedIOPortSpace: return BOOT_MEM_MMIO;
+        case EfiUnusableMemory:          return BOOT_MEM_BAD;
+        default:                         return BOOT_MEM_RESERVED;
     }
 }
 

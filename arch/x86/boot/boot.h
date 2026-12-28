@@ -163,6 +163,6 @@ EFI_STATUS detect_memory(struct boot_param_block* params, UINTN* map_key);
 EFI_STATUS init_acpi(struct boot_param_block* params, EFI_SYSTEM_TABLE* sys_table);
 
 // kaslr.c
-EFI_STATUS kaslr_load(struct boot_param_block* params, const void* image, u64 image_size, u64 mem_size);
+EFI_STATUS kaslr_load(struct boot_param_block* params, const void* image, UINT64 image_size, UINT64 mem_size);
 
 #endif // _BOOT_H
