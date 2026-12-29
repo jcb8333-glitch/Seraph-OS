@@ -30,6 +30,8 @@ SOURCES := \
 	gop.c \
 	log.c \
 	memory.c \
+	kaslr.c \
+	acpi.c \
 	$(INCLUDE)/libc/string.c
 
 # Objects

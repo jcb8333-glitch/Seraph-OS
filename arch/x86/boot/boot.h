@@ -13,6 +13,7 @@
 
 #include <stddef.h>
 #include <os/efi.h>
+#include <os/acpi.h>
 
 extern EFI_SYSTEM_TABLE* sST;
 extern EFI_BOOT_SERVICES* sBS;
@@ -21,18 +22,6 @@ typedef struct {
     UINT64 next;
     UINT64 prev;
 } BootList;
-
-static void list_init(BootList* head){
-    head->next = head->prev = (UINT64)(uintptr_t)head;
-}
-
-static void list_append(BootList* head, BootList* node){
-    BootList* tail = (BootList*)(uintptr_t)head->prev;
-    node->next = (UINT64)(uintptr_t)head;
-    node->prev = (UINT64)(uintptr_t)tail;
-    tail->next = (UINT64)(uintptr_t)node;
-    head->prev = (UINT64)(uintptr_t)node;
-}
 
 typedef enum {
     BOOT_MEM_FREE = 0,
@@ -46,8 +35,11 @@ typedef enum {
     BOOT_MEM_KERNEL,
     BOOT_MEM_MODULE,
     BOOT_MEM_PAGE_TABLES,
-    BOOT_MEM_STACK
+    BOOT_MEM_STACK,
+    BOOT_MEM_BOOT_SERVICES
 } BootMemoryType;
+
+extern UINTN mem_map_key;
 
 /*
  * This struct is how the data from the memory map is stored in the kernel.
@@ -56,12 +48,12 @@ typedef enum {
  * addresses.
  */
 typedef struct {
-    BootList link;
-    UINT32 type;
-    UINT32 _pad;
-    UINT64 base_page;
-    UINT64 page_count;
-    UINT64 attr;
+    BootList    link;
+    UINT32      type;
+    UINT32      _pad;
+    UINT64      base_page;
+    UINT64      page_count;
+    UINT64      attr;
 } BootMemoryDesc;
 
 typedef struct {
@@ -74,10 +66,27 @@ typedef struct {
 } BootHeader;
 
 typedef struct {
-    UINT64 rsdp;
-    UINT32 acpi_revision;
-    UINT64 efi_sys_table;
-    UINT64 efi_runtime_services;
+    EFI_TABLE_HEADER                Hdr;
+    EFI_GET_TIME                    GetTime;
+    EFI_SET_TIME                    SetTime;
+    EFI_GET_WAKEUP_TIME             GetWakeupTime;
+    EFI_SET_WAKEUP_TIME             SetWakeupTime;
+    EFI_SET_VIRTUAL_ADDRESS_MAP     SetVirtualAddressMap;
+    EFI_CONVERT_POINTER             ConvertPointer;
+    EFI_GET_VARIABLE                GetVariable;
+    EFI_GET_NEXT_VARIABLE_NAME      GetNextVariableName;
+    EFI_SET_VARIABLE                SetVariable;
+    EFI_GET_NEXT_HIGH_MONO_COUNT    GetNextHighMonoCount;
+    EFI_RESET_SYSTEM                ResetSystem;
+    EFI_UPDATE_CAPSULE              UpdateCapsule;
+    EFI_QUERY_CAPSULE_CAPABILITIES  QueryCapsuleCapabilities;
+    EFI_QUERY_VARIABLE_INFO         QueryVariableInfo;
+} RuntimeServiceHandle;
+
+typedef struct {
+    srph_xsdp               rsdp;
+    UINT64                  efi_sys_table;
+    RuntimeServiceHandle    efi_runtime_services;
 } FirmwareData;
 
 typedef enum {
@@ -124,7 +133,7 @@ struct boot_param_block {
     BootList module_list;
     UINT64 setup_data;
     UINT64 kernel_phys_addr;
-    UINT64 kernel_vert_addr;
+    UINT64 kernel_virt_addr;
 
     UINT64 kernel_entry;
     UINT64 kernel_size;
@@ -151,7 +160,12 @@ void boot_log(const char* str, EFI_STATUS status);
 void boot_console_write(const char* msg);
 
 // memory.c
-extern UINTN EfiMapKey;
-EFI_STATUS detect_memory(struct boot_param_block* params);
+EFI_STATUS detect_memory(struct boot_param_block* params, UINTN* map_key);
+
+// acpi.c
+EFI_STATUS init_acpi(struct boot_param_block* params, EFI_SYSTEM_TABLE* sys_table);
+
+// kaslr.c
+EFI_STATUS kaslr_load(struct boot_param_block* params, const void* image, UINT64 image_size, UINT64 mem_size);
 
 #endif // _BOOT_H

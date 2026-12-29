@@ -43,6 +43,8 @@ static EFI_STATUS gop_start(void){
     return status;
 }
 
+// The following are unused for the time
+/*
 static EFI_STATUS get_current_mode(UINT32* nativeMode, UINT32* numModes){
     EFI_STATUS status;
     EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* info = NULL;
@@ -73,6 +75,7 @@ static EFI_STATUS get_modes(UINT32* numModes){
     }
     return EFI_SUCCESS;
 }
+*/
 
 static EFI_STATUS choose_gop_mode(UINT32* best){
     UINT64 best_px = 0;

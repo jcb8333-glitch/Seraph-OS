@@ -30,28 +30,39 @@ static void init_boot_params(EFI_HANDLE image, EFI_SYSTEM_TABLE* gST){
         (UINT64)(uintptr_t)&boot_params.memory_list;
     boot_params.module_list.next = boot_params.module_list.prev =
         (UINT64)(uintptr_t)&boot_params.module_list;
+
     boot_params.firmwInfo.efi_sys_table = (UINT64)(uintptr_t) gST;
+
+    if (gST->runtimeServices != NULL){
+        memcpy(&boot_params.firmwInfo.efi_runtime_services,
+            gST->runtimeServices,
+            sizeof(RuntimeServiceHandle));
+    }
 
     (void)image;
 }
 
 /**
  * Exit boot services and pass control to the kernel.
- * Memory detection is done right before exiting boot to build the
- * memory list and limit number of GetMemoryMap calls and list building
- * operations.
+ * First allocate scratch buffer and get required values for memory map call.
  */
+#define MAX_EXIT_ATTEMPTS 4
+
 static EFI_STATUS exit_boot(EFI_HANDLE handle){
     EFI_STATUS status;
+    status = sBS->ExitBootServices(handle, mem_map_key);
 
-    status = detect_memory(&boot_params);
-    boot_log("Detecting memory . . . ", status);
-    if (EFI_ERROR(status)) return status;
+    for (int i = 0; i < MAX_EXIT_ATTEMPTS; i++){
+        status = detect_memory(&boot_params, &mem_map_key);
+        if (EFI_ERROR(status)) return status;
 
-    for(int n = 0; n < 2; n++){
-        status = sBS->ExitBootServices(handle, EfiMapKey);
-        if (!EFI_ERROR(status)) return EFI_SUCCESS;
+        status = sBS->ExitBootServices(handle, mem_map_key);
+        if (!EFI_ERROR(status)){
+            boot_console_write("Booting...");
+            return status;
+        }
         if (status != EFI_INVALID_PARAMETER) return status;
+        boot_console_write("Exit boot failed, retrying");
     }
     return status;
 }
@@ -60,6 +71,9 @@ void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
     EFI_STATUS status;
     sST = sys_table;
     sBS = sys_table->bootServices;
+
+    /* Prevent 5 minute firmware reset */
+    sBS->SetWatchdogTimer(0, 0, 0, NULL);
 
     /* Init std io */
     init_default_io_ops();
@@ -72,11 +86,21 @@ void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
         init_boot_log();
         boot_console_write("Boot logging started");
 
-        /* Exit boot services */
-        status = exit_boot(&boot_params);
+        status = init_acpi(&boot_params, sys_table);
+        boot_log("Preparing ACPI . . . ",status);
+
+        status = detect_memory(&boot_params, &mem_map_key);
+        boot_log("Detecting memory . . . ", status);
+
+        static const UINT8 stub_kernel[] = {0xF4}; // temp
+        status = kaslr_load(&boot_params, stub_kernel, sizeof(stub_kernel), 0x200000);
+        boot_log("Loading kernel . . . ", status);
+        if (EFI_ERROR(status)) halt_boot();
+
+    } else {
+        halt_boot();
     }
-    halt_boot();
 
     /* Exit boot services */
-    status = exit_boot(handle);
+    if(EFI_ERROR(exit_boot(handle))) return;
 }
