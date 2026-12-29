@@ -89,6 +89,9 @@ void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
         status = init_acpi(&boot_params, sys_table);
         boot_log("Preparing ACPI . . . ",status);
 
+        status = detect_memory(&boot_params, &mem_map_key);
+        boot_log("Detecting memory . . . ", status);
+
         static const UINT8 stub_kernel[] = {0xF4}; // temp
         status = kaslr_load(&boot_params, stub_kernel, sizeof(stub_kernel), 0x200000); //TODO: fix fail 
         boot_log("Loading kernel . . . ", status);
