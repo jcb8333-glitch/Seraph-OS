@@ -197,8 +197,9 @@ typedef enum {
     EfiPersistentMemory,
     EfiUnacceptedMemoryType,
     EfiMaxMemory,
-    SrphKernelMemory
 } EFI_MEMORY_TYPE;
+
+#define SrphKernelMemory ((EFI_MEMORY_TYPE)0x80000001)
 
 typedef enum {
     allocateAnyPages,

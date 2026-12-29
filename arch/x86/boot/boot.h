@@ -35,7 +35,8 @@ typedef enum {
     BOOT_MEM_KERNEL,
     BOOT_MEM_MODULE,
     BOOT_MEM_PAGE_TABLES,
-    BOOT_MEM_STACK
+    BOOT_MEM_STACK,
+    BOOT_MEM_BOOT_SERVICES
 } BootMemoryType;
 
 extern UINTN mem_map_key;

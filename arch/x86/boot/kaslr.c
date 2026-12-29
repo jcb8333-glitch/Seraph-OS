@@ -96,8 +96,8 @@ static u32 get_boot_entropy(){
             entropy ^= raw;
             strong = true;
         }
-    if (rdrand32(&hw)){ entropy ^= (u64)raw; strong = true; }
-    if (rdrand32(&hw)){ entropy ^= (u64)raw << 32; strong = true; }
+    if (rdrand32(&hw)){ entropy ^= (u64)hw; strong = true; }
+    if (rdrand32(&hw)){ entropy ^= (u64)hw << 32; strong = true; }
 
     return entropy ^ rdtsc();
 }

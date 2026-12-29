@@ -50,21 +50,21 @@ static void init_boot_params(EFI_HANDLE image, EFI_SYSTEM_TABLE* gST){
 
 static EFI_STATUS exit_boot(EFI_HANDLE handle){
     EFI_STATUS status;
+    status = sBS->ExitBootServices(handle, mem_map_key);
 
     for (int i = 0; i < MAX_EXIT_ATTEMPTS; i++){
         status = detect_memory(&boot_params, &mem_map_key);
-        boot_log("Detecting memory . . . ", status);
         if (EFI_ERROR(status)) return status;
+
         status = sBS->ExitBootServices(handle, mem_map_key);
-        if (!EFI_ERROR(status) && status != EFI_INVALID_PARAMETER){
-            boot_console_write("Booting");
+        if (!EFI_ERROR(status)){
+            boot_console_write("Booting...");
             return status;
         }
-        boot_console_write("Boot failed retrying");
+        if (status != EFI_INVALID_PARAMETER) return status;
+        boot_console_write("Exit boot failed, retrying");
     }
-
-    if (status != EFI_INVALID_PARAMETER) return status;
-    return EFI_ABORTED;
+    return status;
 }
 
 void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
@@ -93,7 +93,7 @@ void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
         boot_log("Detecting memory . . . ", status);
 
         static const UINT8 stub_kernel[] = {0xF4}; // temp
-        status = kaslr_load(&boot_params, stub_kernel, sizeof(stub_kernel), 0x200000); //TODO: fix fail 
+        status = kaslr_load(&boot_params, stub_kernel, sizeof(stub_kernel), 0x200000);
         boot_log("Loading kernel . . . ", status);
         if (EFI_ERROR(status)) halt_boot();
 

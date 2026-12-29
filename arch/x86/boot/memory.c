@@ -10,12 +10,14 @@
 UINTN mem_map_key = 0;
 
 static UINT32 convert_type(UINT32 efi_type){
+    if (efi_type == (UINT32)SrphKernelMemory) return BOOT_MEM_KERNEL;
+
     switch (efi_type){
         case SrphKernelMemory:           return  BOOT_MEM_KERNEL;
         case EfiLoaderCode:
         case EfiLoaderData:              return BOOT_MEM_LOADER_DATA;
         case EfiBootServicesCode:
-        case EfiBootServicesData:
+        case EfiBootServicesData:        return BOOT_MEM_BOOT_SERVICES;
         case EfiConventionalMemory:      return BOOT_MEM_FREE;
         case EfiRuntimeServicesCode:
         case EfiRuntimeServicesData:     return BOOT_MEM_FIRMWARE_RUNTIME;
