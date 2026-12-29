@@ -50,14 +50,12 @@ static void init_boot_params(EFI_HANDLE image, EFI_SYSTEM_TABLE* gST){
 
 static EFI_STATUS exit_boot(EFI_HANDLE handle){
     EFI_STATUS status;
-    UINTN map_key = 0;
 
     for (int i = 0; i < MAX_EXIT_ATTEMPTS; i++){
-        status = detect_memory(&boot_params, &map_key);
+        status = detect_memory(&boot_params, &mem_map_key);
         boot_log("Detecting memory . . . ", status);
         if (EFI_ERROR(status)) return status;
-
-        status = sBS->ExitBootServices(handle, map_key);
+        status = sBS->ExitBootServices(handle, mem_map_key);
         if (!EFI_ERROR(status) && status != EFI_INVALID_PARAMETER){
             boot_console_write("Booting");
             return status;

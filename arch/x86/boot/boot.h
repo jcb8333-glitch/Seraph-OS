@@ -38,6 +38,8 @@ typedef enum {
     BOOT_MEM_STACK
 } BootMemoryType;
 
+extern UINTN mem_map_key;
+
 /*
  * This struct is how the data from the memory map is stored in the kernel.
  * BootList is used to form a doubly linked list where the nodes are a block

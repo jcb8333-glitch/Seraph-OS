@@ -217,7 +217,7 @@ static u64 locate_addr(struct boot_param_block* boot_params,
     return EFI_SUCCESS;
 }
 
-EFI_STATUS kaslr_load(struct boot_param_block* params, const void* image, u64 image_size, u64 mem_size){
+EFI_STATUS kaslr_load(struct boot_param_block* params, const void* image, UINT64 image_size, UINT64 mem_size){
     if (!params || !image || image_size > mem_size || mem_size > KASLR_PHYS_MAX) 
         return EFI_INVALID_PARAMETER;
 
