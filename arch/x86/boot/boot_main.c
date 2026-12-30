@@ -7,11 +7,15 @@ EFI_BOOT_SERVICES* sBS = NULL;
 struct port_io_ops p_io_ops;
 struct boot_param_block boot_params __attribute__((aligned(16)));
 
+extern const UINT8 kernel_image_start[];
+extern const UINT8 kernel_image_end[];
+
+typedef void (__attribute__((sysv_abi)) *kernel_entry_t)(struct boot_param_block*);
 
 /**
  * The following is a debug function to halt booting
  */
-static void __attribute__((noreturn)) halt_boot(void){
+static void __attribute__((noreturn)) halt(void){
     for (;;){
         __asm__ volatile("cli; hlt");
     }
@@ -92,15 +96,20 @@ void boot_main(EFI_HANDLE handle, EFI_SYSTEM_TABLE* sys_table){
         status = detect_memory(&boot_params, &mem_map_key);
         boot_log("Detecting memory . . . ", status);
 
-        static const UINT8 stub_kernel[] = {0xF4}; // temp
-        status = kaslr_load(&boot_params, stub_kernel, sizeof(stub_kernel), 0x200000);
+        UINT64 kernel_len = (UINT64)(kernel_image_end - kernel_image_start);
+        status = kaslr_load(&boot_params, kernel_image_start, kernel_len, 0x200000);
         boot_log("Loading kernel . . . ", status);
-        if (EFI_ERROR(status)) halt_boot();
+        if (EFI_ERROR(status)) halt();
 
     } else {
-        halt_boot();
+        halt();
     }
 
     /* Exit boot services */
-    if(EFI_ERROR(exit_boot(handle))) return;
+    if(EFI_ERROR(exit_boot(handle))) halt();
+
+    boot_params.kernel_entry = boot_params.kernel_phys_addr;
+    __asm__ volatile("cli");
+    ((kernel_entry_t)(uintptr_t)boot_params.kernel_entry)(&boot_params);
+    halt();
 }
